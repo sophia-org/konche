@@ -38,9 +38,6 @@
           "id": "omarchy.camera"
         },
         {
-          "id": "omarchy.keyboard-layout"
-        },
-        {
           "id": "omarchy.agents"
         },
         {
@@ -78,5 +75,28 @@
       "Game Vibes"
     ]
   },
-  "plugins": []
+  "plugins": [],
+  "disabledPlugins": [
+    "omarchy.polkit",
+    "omarchy.lock",
+    "omarchy.disklock",
+    "omarchy.idle",
+    "omarchy.background",
+    "omarchy.nightlight",
+    "omarchy.menu",
+    "omarchy.clipboard",
+    "omarchy.image-picker",
+    "omarchy.theme-browser",
+    "omarchy.osd",
+    "omarchy.voice",
+    "omarchy.dictation",
+    "omarchy.visible-hotkeys",
+    "omarchy.dock",
+    "omarchy.desktop-icons",
+    "omarchy.desktop-widgets",
+    "omarchy.media",
+    "omarchy.local-models",
+    "omarchy.remote-session",
+    "omarchy.system-update"
+  ]
 }

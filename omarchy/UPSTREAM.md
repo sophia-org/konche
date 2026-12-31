@@ -6,7 +6,7 @@ unchanged from
 `a5ff70448c7a0481b89f8b3e0070ba987bcbdc1e`, under the MIT licence in [LICENSE](LICENSE).
 
 It is the part of Omarchy's tree that its Quickshell shell reads: `shell/`,
-the default settings in `config/omarchy/shell.json`, the English strings and
+the default settings in `config/omarchy/shell.json`, the logo font `config/omarchy.ttf`, the English strings and
 locale list in `default/i18n/`, `default/splash/` and `default/omarchy/`.
 Omarchy's commands in `bin/`, its themes, its other translations and the
 rest of the distribution are not here.
@@ -32,3 +32,8 @@ the commit named above, make the changes below again and run
   `shell/plugins/`. The four `manifest.json` files name them. They read Sophia's
   host services and start no commands. Omarchy's own files are unchanged and
   unused.
+- `config/omarchy/shell.json` turns off the plugins that a Sophia bar cannot
+  serve. Sophia's own lock, launcher and window manager have some of those jobs,
+  such as the lock and the menu. The rest draw windows that Sophia does not give
+  a bar yet, or need programs that Konche does not carry. The keyboard layout
+  is not in the bar, because its widget asks Hyprland and starts the host's Python.

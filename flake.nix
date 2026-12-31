@@ -22,6 +22,7 @@
         cp "$(find ${pkgs.nerd-fonts.jetbrains-mono}/share -name "JetBrainsMonoNerdFont-$style.ttf" | head -1)" "$out/"
         cp "$(find ${pkgs.liberation_ttf}/share -name "LiberationSans-$style.ttf" | head -1)" "$out/"
       done
+      cp ${./omarchy/config/omarchy.ttf} "$out/omarchy.ttf"
     '';
     fonts = pkgs.makeFontsConf { fontDirectories = [ faces ]; };
   in {
