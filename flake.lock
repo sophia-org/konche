@@ -24,11 +24,11 @@
         "sophia-desktop-sdk-c": "sophia-desktop-sdk-c"
       },
       "locked": {
-        "lastModified": 1798735619,
-        "narHash": "sha256-R5XNbxrURfoa/58Z+zpSuEsSUZP4AG0jXs2VaufEoAY=",
+        "lastModified": 1798736045,
+        "narHash": "sha256-3AE8ia2amG7SCwBsQGnfk4vJkMniYtN/4/NNsJVN4fc=",
         "owner": "sophia-org",
         "repo": "quickshell",
-        "rev": "9368d8ae82bf7fa4f0cbd8b82933fef373432ca8",
+        "rev": "d593d42d2119c922943b68bace87d3f3d5458875",
         "type": "github"
       },
       "original": {

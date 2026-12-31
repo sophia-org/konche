@@ -33,9 +33,10 @@ fi
 home=$(mktemp -d) || exit 1
 
 # Session signs in only the process that it started, so become Quickshell.
-# A protected bar has 24 tasks: QS_MAX_PROCESSES starts two commands at a time.
+# A protected bar has 24 tasks: QS_MAX_PROCESSES starts two commands at a time,
+# and OMP_NUM_THREADS keeps sort from starting a thread for each processor.
 exec env -i "${keep[@]}" PATH="$PATH" TZDIR="$TZDIR" HOME="$home" \
   QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QML_DISABLE_DISK_CACHE=1 \
   QS_NO_RELOAD_POPUP=1 QS_DISABLE_FILE_WATCHER=1 QS_DISABLE_CRASH_HANDLER=1 \
-  QS_MAX_PROCESSES=2 OMARCHY_PATH="@omarchy@" FONTCONFIG_FILE="@fonts@" \
+  QS_MAX_PROCESSES=2 OMP_NUM_THREADS=1 OMARCHY_PATH="@omarchy@" FONTCONFIG_FILE="@fonts@" \
   "@quickshell@" --no-color -p "@omarchy@/shell"
