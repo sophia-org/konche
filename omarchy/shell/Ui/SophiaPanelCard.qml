@@ -1,0 +1,145 @@
+import QtQuick
+import Quickshell
+import qs.Commons
+import qs.Commons as Commons
+
+// Konche's own, in place of KeyboardPanel.qml, with the properties that panels
+// use. Omarchy's covers the whole screen, to take the keyboard and see clicks
+// outside. A Sophia bar has no such window. It has one popout, which a click
+// outside closes and which gets no keys, so `focusTarget` does nothing.
+//
+// Each step of an animation is a whole picture for Sophia, so there is none.
+PopupWindow {
+  id: root
+
+  required property Item anchorItem
+  required property QtObject bar
+  property var owner: null
+  property int margin: Style.gapsOut
+  property int gap: Style.gapsOut
+  property int padding: Style.spacing.popupPadding
+  property int contentWidth: Style.space(280)
+  property int contentHeight: Style.space(200)
+  property var borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
+  property bool centerOnBar: false
+  property bool open: false
+  property Item focusTarget: null
+
+  default property alias contentItem: contentHolder.children
+
+  // Built when the panel first opens, and kept.
+  property Component content: null
+  property bool contentRequested: false
+  readonly property Item loadedContent: contentLoader.item
+  readonly property real loadedContentHeight: contentLoader.item ? contentLoader.item.implicitHeight : 0
+
+  function ensureContent() {
+    if (content) contentRequested = true
+    return contentLoader.item
+  }
+
+  readonly property var coordinatorKey: owner || root
+  readonly property var anchorWindow: anchorItem ? anchorItem.QsWindow.window : null
+
+  // Sophia's limit for a side of a popout.
+  readonly property int maxExtent: 1024
+  readonly property real availableCardWidth: Math.min(maxExtent,
+    Math.max(120, (anchorWindow ? anchorWindow.width : maxExtent) - margin * 2))
+  readonly property real availableCardHeight: Math.min(maxExtent, anchorWindow && anchorWindow.screen
+    ? Math.max(120, anchorWindow.screen.height - anchorWindow.height - gap - margin) : maxExtent)
+  readonly property real verticalContentInset: padding * 2 + Border.top(borderSpec) + Border.bottom(borderSpec)
+
+  function fittedContentWidth(width, cap) {
+    var limit = Number(cap) > 0 ? Math.min(availableCardWidth, Number(cap)) : availableCardWidth
+    return Math.round(Math.min(Math.max(1, Number(width) || 1), limit))
+  }
+
+  function fittedContentHeight(implicitHeight, cap) {
+    var limit = Number(cap) > 0 ? Math.min(availableCardHeight, Number(cap)) : availableCardHeight
+    return Math.round(Math.min((Number(implicitHeight) || 0) + verticalContentInset, limit))
+  }
+
+  function cappedContentHeight(height) {
+    return Math.round(Math.min(Math.max(padding * 2, Number(height) || 0), availableCardHeight))
+  }
+
+  function close() {
+    if (owner && "close" in owner) owner.close()
+    else root.open = false
+  }
+
+  // Sophia fixes a popout's size while it is open, and a change would close it
+  // and open it again. So the card keeps the height it has once its new content
+  // has been laid out, and content that grows later is cut off or scrolls.
+  property int fixedHeight: 0
+  onVisibleChanged: {
+    if (visible) Qt.callLater(function() { if (root.visible) root.fixedHeight = root.contentHeight })
+    else fixedHeight = 0
+  }
+
+  visible: open
+  color: "transparent"
+  implicitWidth: Math.min(contentWidth, maxExtent)
+  implicitHeight: Math.min(fixedHeight || contentHeight, maxExtent)
+
+  // Sophia closed it: a click outside, a lock or the launcher.
+  onClosed: close()
+
+  onOpenChanged: {
+    if (open && content) contentRequested = true
+    if (!bar) return
+    if (open) bar.requestPopout(coordinatorKey)
+    else if (bar.activePopout === coordinatorKey) bar.releasePopout(coordinatorKey)
+  }
+
+  anchor {
+    window: root.anchorWindow
+    edges: Edges.Top | Edges.Left
+    gravity: Edges.Bottom | Edges.Right
+
+    // Under its icon, or level with the end of the bar that the icon is in.
+    onAnchoring: {
+      var window = root.anchorWindow
+      if (!window) return
+      var align = !root.centerOnBar && root.bar && typeof root.bar.popoutAlignOf === "function"
+        ? root.bar.popoutAlignOf(root.coordinatorKey) : ""
+      var right = window.width - root.implicitWidth - root.margin
+      var x = root.centerOnBar ? (window.width - root.implicitWidth) / 2
+        : align === "start" ? root.margin
+        : align === "end" ? right
+        : window.contentItem.mapFromItem(root.anchorItem, root.anchorItem.width / 2, 0).x - root.implicitWidth / 2
+      root.anchor.rect.x = Math.round(Math.max(root.margin, Math.min(x, right)))
+      root.anchor.rect.y = window.height + root.gap
+    }
+  }
+
+  BorderSurface {
+    id: card
+    anchors.fill: parent
+    clip: true
+    color: Commons.Color.popups.background
+    fillGradient: Commons.Color.popups.backgroundGradient
+    borderSpec: root.borderSpec
+    texture: Border.texture("popups")
+    padding: root.padding
+    radius: Style.cornerRadius
+
+    Item {
+      id: contentHolder
+      anchors.fill: parent
+      anchors.topMargin: card.contentTopInset
+      anchors.rightMargin: card.contentRightInset
+      anchors.bottomMargin: card.contentBottomInset
+      anchors.leftMargin: card.contentLeftInset
+      LayoutMirroring.enabled: Commons.I18n.rightToLeft
+      LayoutMirroring.childrenInherit: true
+
+      Loader {
+        id: contentLoader
+        anchors.fill: parent
+        active: !!root.content && (root.open || root.contentRequested)
+        sourceComponent: root.content
+      }
+    }
+  }
+}

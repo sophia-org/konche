@@ -25,7 +25,19 @@
       cp ${./omarchy/config/omarchy.ttf} "$out/omarchy.ttf"
     '';
     # Never the host's fonts: indexing them can take most of the bar's memory.
-    fonts = pkgs.makeFontsConf { fontDirectories = [ faces ]; impureFontDirectories = []; };
+    # Omarchy asks for "monospace"; name its face, or a proportional one is taken.
+    fonts = pkgs.makeFontsConf {
+      fontDirectories = [ faces ];
+      impureFontDirectories = [];
+      includes = [ (pkgs.writeText "konche-fonts.conf" ''
+        <?xml version="1.0"?>
+        <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+        <fontconfig>
+          <alias binding="same"><family>monospace</family><prefer><family>JetBrainsMono Nerd Font</family></prefer></alias>
+          <alias binding="same"><family>sans-serif</family><prefer><family>Liberation Sans</family></prefer></alias>
+        </fontconfig>
+      '') ];
+    };
   in {
     packages.${system} = rec {
       # bin/konche is what a desktop profile names as the bar's executable.

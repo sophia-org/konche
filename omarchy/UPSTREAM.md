@@ -32,6 +32,11 @@ the commit named above, make the changes below again and run
   `shell/plugins/`. The four `manifest.json` files name them. They read Sophia's
   host services and start no commands. Omarchy's own files are unchanged and
   unused.
+- `shell/Ui/qmldir` names Konche's `SophiaPanelCard.qml` as `KeyboardPanel`,
+  so that every panel uses it. Omarchy's `KeyboardPanel.qml`, unchanged beside
+  it, covers the whole screen, which Sophia gives no bar. Konche's opens as the
+  bar's popout. It keeps the height it opens with, gets no keys and has no
+  animations.
 - The workspaces widget is Konche's `SophiaWorkspacesWidget.qml`, beside Omarchy's
   `Workspaces.qml` in `shell/plugins/bar/widgets/`. `Workspaces.manifest.json`
   names it. It shows Sophia's workspaces and starts no commands. Clicking the
@@ -40,4 +45,6 @@ the commit named above, make the changes below again and run
   serve. Sophia's own lock, launcher and window manager have some of those jobs,
   such as the lock and the menu. The rest draw windows that Sophia does not give
   a bar yet, or need programs that Konche does not carry. The keyboard layout
-  is not in the bar, because its widget asks Hyprland and starts the host's Python.
+  is not in the bar, because its widget asks Hyprland and starts the host's Python. The agents
+  and monitor widgets are left out of the bar, because the buttons in their panels
+  call Omarchy commands.
