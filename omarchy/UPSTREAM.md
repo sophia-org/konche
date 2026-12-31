@@ -45,6 +45,4 @@ the commit named above, make the changes below again and run
   serve. Sophia's own lock, launcher and window manager have some of those jobs,
   such as the lock and the menu. The rest draw windows that Sophia does not give
   a bar yet, or need programs that Konche does not carry. The keyboard layout
-  is not in the bar, because its widget asks Hyprland and starts the host's Python. The agents
-  and monitor widgets are left out of the bar, because the buttons in their panels
-  call Omarchy commands.
+  is not in the bar, because its widget asks Hyprland and starts the host's Python.
