@@ -24,7 +24,8 @@
       done
       cp ${./omarchy/config/omarchy.ttf} "$out/omarchy.ttf"
     '';
-    fonts = pkgs.makeFontsConf { fontDirectories = [ faces ]; };
+    # Never the host's fonts: indexing them can take most of the bar's memory.
+    fonts = pkgs.makeFontsConf { fontDirectories = [ faces ]; impureFontDirectories = []; };
   in {
     packages.${system} = rec {
       # bin/konche is what a desktop profile names as the bar's executable.
