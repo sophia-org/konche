@@ -32,22 +32,10 @@ fi
 # compiled QML there. Give it an empty private one.
 home=$(mktemp -d) || exit 1
 
-# In Sophia's sandbox this shell is process 1. It stays, because process 1 has
-# to collect the commands that the bar starts and leaves behind; each counts
-# against the bar's 24 tasks until then. QS_MAX_PROCESSES starts two at a time.
-trap '[[ -z ${bar:-} ]] || kill -TERM "$bar"' TERM
-env -i "${keep[@]}" PATH="$PATH" TZDIR="$TZDIR" HOME="$home" \
+# Session signs in only the process that it started, so become Quickshell.
+# A protected bar has 24 tasks: QS_MAX_PROCESSES starts two commands at a time.
+exec env -i "${keep[@]}" PATH="$PATH" TZDIR="$TZDIR" HOME="$home" \
   QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QML_DISABLE_DISK_CACHE=1 \
   QS_NO_RELOAD_POPUP=1 QS_DISABLE_FILE_WATCHER=1 QS_DISABLE_CRASH_HANDLER=1 \
   QS_MAX_PROCESSES=2 OMARCHY_PATH="@omarchy@" FONTCONFIG_FILE="@fonts@" \
-  "@quickshell@" --no-color -p "@omarchy@/shell" &
-bar=$!
-# Session watches the launch descriptors, so only the bar may hold them.
-[[ ! ${SOPHIA_LAUNCH_AUTH_FD:-} =~ ^[0-9]+$ ]] || exec {SOPHIA_LAUNCH_AUTH_FD}>&-
-[[ ! ${SOPHIA_PIXEL_SOURCE_FD:-} =~ ^[0-9]+$ ]] || exec {SOPHIA_PIXEL_SOURCE_FD}>&-
-# A signal ends wait early, so wait again until the bar is gone.
-while kill -0 "$bar" 2>/dev/null; do wait "$bar"; done
-wait "$bar"
-status=$?
-rm -rf -- "$home"
-exit "$status"
+  "@quickshell@" --no-color -p "@omarchy@/shell"
