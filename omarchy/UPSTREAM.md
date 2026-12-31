@@ -22,6 +22,8 @@ the commit named above, make the changes below again and run
 
 - `shell/services/PluginRegistry.qml` finds plugins with Konche's
   `PluginScan.qml`, beside it. Omarchy's `scan-plugins`, a Perl script, is gone.
+  It and `shell/shell.qml` no longer watch the user's plugins for edits, which
+  took five commands and a permanent `inotifywait`.
 - `shell/plugins/manifests.txt` lists the bundled plugins for it.
   `tools/list-plugins` writes that list, and `tools/list-plugins --check`
   fails when it is out of date.

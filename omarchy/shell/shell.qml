@@ -26,7 +26,6 @@ ShellRoot {
   readonly property bool startupDeferring: !!bootIntro && bootIntro.startupPending
   property PluginRegistry pluginRegistry: PluginRegistry {
     firstPartyDir: shell.firstPartyPluginsDir
-    deferWatcher: shell.startupDeferring
   }
   property BarWidgetRegistry barWidgetRegistry: BarWidgetRegistry { }
   property AppLibrary appLibrary: AppLibrary { shell: shell; deferStartupScans: shell.startupDeferring }
@@ -36,7 +35,7 @@ ShellRoot {
   AgentActionOverlay { }
   AgentNote { }
 
-  // Defer post-reveal service/panel/watcher startup by one tick after
+  // Defer post-reveal service/panel startup by one tick after
   // startupPending clears so the reveal frame commits to Wayland before
   // heavier deferred services (dock, idle, overlays) compile on the main thread.
   Timer {
@@ -49,7 +48,6 @@ ShellRoot {
   function flushDeferredStartup() {
     deferredStartupTimer.stop()
     if (Object.keys(_pendingWidgetRegistrations).length > 0) flushWidgetRegistrations()
-    if (pluginRegistry) pluginRegistry.startWatcher()
     if (appLibrary) appLibrary.startDeferredScans()
     if (!pluginReloading) {
       _syncServices()
@@ -109,23 +107,9 @@ ShellRoot {
   property bool userConfigUnreadable: false
   property bool pluginReloading: false
   property bool pluginReloadPending: false
-  property bool localPluginNeedsReload: false
   property bool sessionLocked: false
   onSessionLockedChanged: if (!sessionLocked) ClockSync.resync()
   property string _sessionLockPublisherId: ""
-
-  Timer {
-    id: localPluginReloadTimer
-    interval: 150
-    onTriggered: {
-      if (shell.localPluginNeedsReload) {
-        shell.localPluginNeedsReload = false
-        shell.reloadPlugins()
-      } else {
-        shell.rescanPlugins()
-      }
-    }
-  }
 
   onShellConfigChanged: {
     if (failedBarId !== "") failedBarId = ""
@@ -1856,18 +1840,6 @@ ShellRoot {
   // A rescan asked for while another scan ran; it stays a rescan.
   property bool pluginRescanPending: false
 
-  // The watcher names a plugin by its folder, which need not be its manifest
-  // id (Superwhisper's superwhisper-panel folder holds superwhisper.panel).
-  function localPluginLoaded(dirName) {
-    var dir = String(shell.pluginRegistry.pluginsDir || "").replace(/\/+$/, "") + "/" + dirName
-    var installed = shell.pluginRegistry.installedPlugins || ({})
-    for (var id in installed) {
-      var source = String((installed[id] && installed[id].__sourceDir) || "").replace(/\/+$/, "")
-      if (source === dir) return true
-    }
-    return false
-  }
-
   // Rescan without closing anything: the syncs after the scan add, update and
   // drop plugins in place. Only fresh code needs the full reload, which closes
   // every panel and unloads every service. A first login linking a new
@@ -1905,14 +1877,6 @@ ShellRoot {
 
   Connections {
     target: shell.pluginRegistry
-    function onLocalPluginChanged(pluginId) {
-      // An edit to a plugin the shell already runs needs its fresh code; a
-      // plugin that just appeared only needs adding.
-      if (shell.localPluginLoaded(pluginId))
-        shell.localPluginNeedsReload = true
-      console.log("Local plugin changed:", pluginId)
-      localPluginReloadTimer.restart()
-    }
     function onScanFinished() {
       if (shell.pluginReloadPending) {
         shell.pluginReloadPending = false

@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.Commons
 
 // Instance, not a singleton — see BarWidgetRegistry for rationale.
@@ -13,10 +12,6 @@ QtObject {
 
   // Set by shell.qml at startup so we can also scan bundled first-party plugins.
   property string firstPartyDir: ""
-  // Deferred during initial desktop startup so mkdir/pgrep/inotifywait do not
-  // compete with first-frame rendering.
-  property bool deferWatcher: false
-  property bool watcherStarted: false
 
   // Wired by shell.qml so the registry can read the canonical shell.json
   // without owning file IO itself. shellConfigProvider returns the current
@@ -30,13 +25,11 @@ QtObject {
   property int registryRevision: 0
   property bool scanning: false
   property bool rescanQueued: false
-  property bool destroying: false
   property string lastEnableError: ""
 
   signal pluginsChanged()
   signal scanFinished()
   signal pluginLoadFailed(string id, string error)
-  signal localPluginChanged(string id)
 
   // ---------------------------------------------------------------- helpers
 
@@ -689,97 +682,15 @@ QtObject {
   property PluginScan pluginScan: PluginScan {
     onFinished: function(output) {
       registry.parseScanOutput(output)
-      if (registry.rescanQueued && !registry.destroying) {
+      if (registry.rescanQueued) {
         registry.rescanQueued = false
         registry.rescan()
       }
     }
   }
 
-  property Process initProcess: Process {
-    onExited: {
-      registry.reapOrphanedPluginWatchers()
-    }
-  }
-
-  // Quickshell does not take its Process children with it when it stops, so
-  // every shell restart leaves this watcher running, reparented to init
-  // (63 of them on one long-lived machine). Before starting our own, stop
-  // any plugin watcher whose parent is no longer a shell; a live shell's
-  // watcher — parented to it — is left alone. The [i] keeps this script's
-  // own command line from matching its search.
-  property Process watcherReaper: Process {
-    onExited: {
-      if (registry.destroying) return
-      localPluginWatcher.running = true
-      registry.rescan()
-    }
-  }
-
-  function reapOrphanedPluginWatchers() {
-    watcherReaper.command = ["bash", "-c",
-      "for p in $(pgrep -f '[i]notifywait -m -r -q -e close_write,create,delete,move' || true); do "
-        + "tr '\\0' '\\n' < \"/proc/$p/cmdline\" 2>/dev/null | grep -Fxq \"$1\" || continue; "
-        + "parent=$(ps -o ppid= -p \"$p\" 2>/dev/null | tr -d ' '); "
-        + "[[ $parent =~ ^[0-9]+$ ]] || continue; "
-        + "case \"$(ps -o comm= -p \"$parent\" 2>/dev/null)\" in quickshell|qs) ;; *) kill \"$p\" 2>/dev/null || true ;; esac; "
-        + "done; true",
-      "watcher-reaper", registry.pluginsDir]
-    watcherReaper.running = true
-  }
-
-  // A graceful stop takes the watcher with it; the reaper above covers the
-  // stops that never run this (a killed or crashed shell).
-  Component.onDestruction: {
-    destroying = true
-    localPluginWatcherRestart.stop()
-    localPluginWatcher.running = false
-  }
-
-  property Process localPluginWatcher: Process {
-    command: [
-      "inotifywait",
-      "-m",
-      "-r",
-      "-q",
-      "-e",
-      "close_write,create,delete,move",
-      "--format",
-      "%w%f",
-      registry.pluginsDir
-    ]
-    stdout: SplitParser {
-      onRead: function(path) {
-        var pluginId = registry.localPluginIdForPath(path)
-        if (pluginId) registry.localPluginChanged(pluginId)
-      }
-    }
-    onExited: {
-      if (!registry.destroying) localPluginWatcherRestart.restart()
-    }
-  }
-
-  property Timer localPluginWatcherRestart: Timer {
-    interval: 1000
-    onTriggered: localPluginWatcher.running = true
-  }
-
-  property Timer deferredWatcherFallback: Timer {
-    interval: 1500
-    running: registry.deferWatcher && !registry.watcherStarted && !registry.destroying
-    onTriggered: registry.startWatcher()
-  }
-
-  onDeferWatcherChanged: {
-    if (!deferWatcher && !watcherStarted && !destroying) startWatcher()
-  }
-
-  function startWatcher() {
-    if (watcherStarted || destroying) return
-    watcherStarted = true
-    deferredWatcherFallback.stop()
-    ensureUserDir()
-  }
+  // Konche: there is no watcher for edits to the user's plugins. Restart the
+  // shell, or call its rescanPlugins or reloadPlugins over IPC.
 
   function rescan() {
     if (scanning) {
@@ -791,29 +702,7 @@ QtObject {
     pluginScan.start(registry.firstPartyDir, registry.pluginsDir)
   }
 
-  function ensureUserDir() {
-    initProcess.command = ["mkdir", "-p", registry.pluginsDir]
-    initProcess.running = true
-  }
-
-  function localPluginIdForPath(filePath) {
-    var base = pluginsDir.replace(/\/$/, "") + "/"
-    var path = String(filePath || "").trim()
-    if (path.indexOf(base) !== 0) return ""
-
-    var relative = path.slice(base.length)
-    // Hidden entries are not plugins: clone staging dirs, remove backups.
-    if (relative.indexOf(".") === 0) return ""
-    if (relative.indexOf("/.git/") !== -1 || relative.endsWith("/.git")) return ""
-    // Bytecode a plugin's Python helper writes on import would otherwise reload it, restart the helper, and loop.
-    if (/\/__pycache__(\/|$)/.test(relative)) return ""
-
-    var slash = relative.indexOf("/")
-    return slash === -1 ? relative : relative.slice(0, slash)
-  }
-
   Component.onCompleted: {
     if (firstPartyDir) rescan()
-    if (!deferWatcher) startWatcher()
   }
 }
