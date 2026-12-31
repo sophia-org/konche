@@ -1,6 +1,7 @@
 # Omarchy files
 
-Everything in this directory is copied unchanged from
+Except for the changes listed below, everything in this directory is copied
+unchanged from
 [Omarchy](https://github.com/basecamp/omarchy), branch `quattro`, commit
 `a5ff70448c7a0481b89f8b3e0070ba987bcbdc1e`, under the MIT licence in [LICENSE](LICENSE).
 
@@ -13,5 +14,14 @@ rest of the distribution are not here.
 The shell finds these files through the `OMARCHY_PATH` variable, which must
 name this directory.
 
-To take a newer Omarchy, replace these files from the new commit and change
-the commit named above. Do not edit them here.
+To take a newer Omarchy, replace these files from the new commit, change
+the commit named above, make the changes below again and run
+`tools/list-plugins`. Do not edit anything else here.
+
+## Changes
+
+- `shell/services/PluginRegistry.qml` finds plugins with Konche's
+  `PluginScan.qml`, beside it. Omarchy's `scan-plugins`, a Perl script, is gone.
+- `shell/plugins/manifests.txt` lists the bundled plugins for it.
+  `tools/list-plugins` writes that list, and `tools/list-plugins --check`
+  fails when it is out of date.

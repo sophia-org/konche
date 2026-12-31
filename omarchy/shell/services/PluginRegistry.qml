@@ -609,7 +609,7 @@ QtObject {
 
   // ---------------------------------------------------------------- scanning
 
-  // Output format produced by the rescan script:
+  // Output format produced by PluginScan:
   //   ===<kind>::<line-count>::<absolute-source-dir>===
   //   ... exact <line-count> raw manifest.json lines ...
   //   === EOM ===
@@ -685,18 +685,14 @@ QtObject {
     scanFinished()
   }
 
-  property Process scanProcess: Process {
-    onExited: function(exitCode) {
-      var output = scanStdout.text || ""
+  // Konche: PluginScan replaces the scan-plugins child process.
+  property PluginScan pluginScan: PluginScan {
+    onFinished: function(output) {
       registry.parseScanOutput(output)
       if (registry.rescanQueued && !registry.destroying) {
         registry.rescanQueued = false
         registry.rescan()
       }
-    }
-    stdout: StdioCollector {
-      id: scanStdout
-      waitForEnd: true
     }
   }
 
@@ -792,8 +788,7 @@ QtObject {
     }
     scanning = true
     registry.rescanQueued = false
-    scanProcess.command = [registry.omarchyPath + "/shell/services/scan-plugins", registry.firstPartyDir, registry.pluginsDir]
-    scanProcess.running = true
+    pluginScan.start(registry.firstPartyDir, registry.pluginsDir)
   }
 
   function ensureUserDir() {

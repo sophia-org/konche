@@ -1,0 +1,14 @@
+#!/bin/sh
+# Write the list of bundled plugin manifests that PluginScan.qml reads.
+# --check changes nothing and fails when the list is out of date.
+set -eu
+cd "$(dirname "$0")/../omarchy/shell/plugins"
+list() {
+	find . -type f \( -name manifest.json -o -name '*.manifest.json' \) |
+		sed 's|^\./||' | awk -F/ 'NF == 2 || NF == 3' | LC_ALL=C sort
+}
+if [ "${1-}" = --check ]; then
+	list | diff manifests.txt -
+else
+	list > manifests.txt
+fi

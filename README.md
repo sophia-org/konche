@@ -3,8 +3,8 @@
 A Quickshell desktop shell for [Sophia](https://github.com/sophia-org/sophia),
 built from [Omarchy](https://github.com/basecamp/omarchy)'s.
 
-**It does not run on a desktop yet.** Omarchy's shell is here, unchanged,
-in [`omarchy/`](omarchy/UPSTREAM.md). Loaded by the Sophia build of
+**It does not run on a desktop yet.** Omarchy's shell is here, in
+[`omarchy/`](omarchy/UPSTREAM.md), with the few changes listed there. Loaded by the Sophia build of
 Quickshell with no display at all, it draws its bar into a picture. Nothing
 connects it to a running Sophia yet, and none of Omarchy's commands have
 stand-ins, so the bar shows the empty state of every widget that asks one.
