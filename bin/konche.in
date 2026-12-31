@@ -1,34 +1,24 @@
-#!@shell@
+#!@shell@ -p
 # Sophia's Session starts this as the bar component. It runs Omarchy's shell
 # on the Sophia build of Quickshell, which draws with no display of its own.
 #
-# Nothing outside this package may choose the code that runs, so only what
-# Session supplies is kept from the environment.
-while IFS= read -r -d '' entry; do
-  name=${entry%%=*}
-  case $name in
-    SOPHIA_* | XDG_RUNTIME_DIR | LANG | LC_* | TZ) ;;
-    *) unset "$name" 2>/dev/null ;;
-  esac
-done < <(@coreutils@/bin/env -0)
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
-# The shell would load plugins from the home directory, and Qt would keep
-# compiled QML there. Give it an empty private one.
-export HOME="$XDG_RUNTIME_DIR/konche-home"
-@coreutils@/bin/rm -rf "$HOME"
-@coreutils@/bin/mkdir -m 700 -p "$HOME"
-export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QML_DISABLE_DISK_CACHE=1
-export QS_NO_RELOAD_POPUP=1 QS_DISABLE_FILE_WATCHER=1
-# A protected bar has 24 tasks: start two children at a time.
-export QS_MAX_PROCESSES=2
+# Nothing outside this package may choose the code that runs, so Quickshell
+# gets a new environment, with only what Session supplies kept from the old.
+PATH="@path@"
+export TZDIR=@zones@
+keep=()
+for name in "${!SOPHIA_@}" "${!LC_@}" LANG XDG_RUNTIME_DIR; do
+  [[ -z ${!name:-} ]] || keep+=("$name=${!name}")
+done
+
 # Settings: one "name value" on a line, in the file the desktop profile names
 # with config. They are data. The sandbox hides the host's own time zone.
 if [[ -f ${SOPHIA_SHELL_CONFIG:-} ]]; then
-  while read -r name value _; do
+  while read -r name value _ || [[ -n $name ]]; do
     case $name in
       timezone)
-        if [[ $value =~ ^[A-Za-z][A-Za-z0-9_+/-]*$ && -f @zones@/$value ]]; then
-          export TZ=$value
+        if [[ $value =~ ^[A-Za-z][A-Za-z0-9_+/-]*$ && -f $TZDIR/$value ]]; then
+          keep+=("TZ=$value")
         else
           echo "konche: unknown time zone: $value" >&2
         fi ;;
@@ -37,6 +27,27 @@ if [[ -f ${SOPHIA_SHELL_CONFIG:-} ]]; then
     esac
   done < "$SOPHIA_SHELL_CONFIG"
 fi
-export TZDIR=@zones@
-export OMARCHY_PATH="@omarchy@" FONTCONFIG_FILE="@fonts@" PATH="@path@"
-exec "@quickshell@" --no-color -p "$OMARCHY_PATH/shell"
+
+# The shell would load plugins from the home directory, and Qt would keep
+# compiled QML there. Give it an empty private one.
+home=$(mktemp -d) || exit 1
+
+# In Sophia's sandbox this shell is process 1. It stays, because process 1 has
+# to collect the commands that the bar starts and leaves behind; each counts
+# against the bar's 24 tasks until then. QS_MAX_PROCESSES starts two at a time.
+trap '[[ -z ${bar:-} ]] || kill -TERM "$bar"' TERM
+env -i "${keep[@]}" PATH="$PATH" TZDIR="$TZDIR" HOME="$home" \
+  QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QML_DISABLE_DISK_CACHE=1 \
+  QS_NO_RELOAD_POPUP=1 QS_DISABLE_FILE_WATCHER=1 QS_DISABLE_CRASH_HANDLER=1 \
+  QS_MAX_PROCESSES=2 OMARCHY_PATH="@omarchy@" FONTCONFIG_FILE="@fonts@" \
+  "@quickshell@" --no-color -p "@omarchy@/shell" &
+bar=$!
+# Session watches the launch descriptors, so only the bar may hold them.
+[[ ! ${SOPHIA_LAUNCH_AUTH_FD:-} =~ ^[0-9]+$ ]] || exec {SOPHIA_LAUNCH_AUTH_FD}>&-
+[[ ! ${SOPHIA_PIXEL_SOURCE_FD:-} =~ ^[0-9]+$ ]] || exec {SOPHIA_PIXEL_SOURCE_FD}>&-
+# A signal ends wait early, so wait again until the bar is gone.
+while kill -0 "$bar" 2>/dev/null; do wait "$bar"; done
+wait "$bar"
+status=$?
+rm -rf -- "$home"
+exit "$status"
