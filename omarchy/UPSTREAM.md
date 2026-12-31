@@ -32,11 +32,14 @@ the commit named above, make the changes below again and run
   `SophiaWidget.qml` and `SophiaService.qml`, beside Omarchy's files in
   `shell/plugins/`. The four `manifest.json` files name them. They read Sophia's
   host services and start no commands. Omarchy's own files are unchanged and
-  unused.
+  unused. The three widgets open small panels with only what Sophia's services
+  tell, and nothing in them can be clicked. The network panel has the kind of
+  connection and its speeds. The battery panel has the charge, what the battery
+  is doing and the time left.
 - `shell/Ui/qmldir` names Konche's `SophiaPanelCard.qml` as `KeyboardPanel`,
   so that every panel uses it. Omarchy's `KeyboardPanel.qml`, unchanged beside
   it, covers the whole screen, which Sophia gives no bar. Konche's opens as the
-  bar's popout. It keeps the height it opens with, gets no keys and has no
+  bar's popout. It keeps the size it opens with, gets no keys and has no
   animations. It dims the agents and monitor panels and takes no clicks in
   them, because all their controls call Omarchy commands.
 - The workspaces widget is Konche's `SophiaWorkspacesWidget.qml`, beside Omarchy's

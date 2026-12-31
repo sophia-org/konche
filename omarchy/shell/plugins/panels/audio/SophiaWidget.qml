@@ -18,7 +18,7 @@ Panel {
   readonly property bool known: SophiaVolume.available && (muted || level >= 0)
 
   // Without its facts, as on a locked screen, do not come back open.
-  onKnownChanged: if (!known) close()
+  onKnownChanged: close()
 
   // Panel.qml's icons and steps.
   readonly property string icon: muted || level <= 0 ? ""
@@ -42,7 +42,7 @@ Panel {
     anchorItem: button
     owner: root
     bar: root.bar
-    open: root.opened
+    open: root.opened && root.known
     contentWidth: fittedContentWidth(Style.space(380))
     contentHeight: fittedContentHeight(loadedContentHeight)
 

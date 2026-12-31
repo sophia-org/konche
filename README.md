@@ -5,7 +5,7 @@ built from [Omarchy](https://github.com/basecamp/omarchy)'s.
 
 **It is early.** The bar runs on Sophia in a test machine: it draws, takes
 clicks and shows the workspaces, a clock, the battery and the network connection.
-The clock and the audio icon open a panel below the bar. Omarchy's menu, launcher and lock
+The clock, audio, network and battery items open a panel below the bar. Omarchy's menu, launcher and lock
 screen are off, because Sophia has its own programs for those. None of
 Omarchy's commands have stand-ins, so a widget that needs one stays empty.
 Omarchy's shell is in [`omarchy/`](omarchy/UPSTREAM.md), with every change listed.

@@ -74,17 +74,22 @@ PopupWindow {
   }
 
   // Sophia fixes a popout's size while it is open, and a change would close it
-  // and open it again. So the card keeps the height it has once its new content
+  // and open it again. So the card keeps the size it has once its new content
   // has been laid out, and content that grows later is cut off or scrolls.
+  property int fixedWidth: 0
   property int fixedHeight: 0
   onVisibleChanged: {
-    if (visible) Qt.callLater(function() { if (root.visible) root.fixedHeight = root.contentHeight })
-    else fixedHeight = 0
+    if (visible) Qt.callLater(function() {
+      if (!root.visible) return
+      root.fixedWidth = root.contentWidth
+      root.fixedHeight = root.contentHeight
+    })
+    else fixedWidth = fixedHeight = 0
   }
 
   visible: open
   color: "transparent"
-  implicitWidth: Math.min(contentWidth, maxExtent)
+  implicitWidth: Math.min(fixedWidth || contentWidth, maxExtent)
   implicitHeight: Math.min(fixedHeight || contentHeight, maxExtent)
 
   // Sophia closed it: a click outside, a lock or the launcher.
