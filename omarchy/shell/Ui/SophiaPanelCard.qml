@@ -25,6 +25,11 @@ PopupWindow {
   property bool open: false
   property Item focusTarget: null
 
+  // Panels whose every control calls an Omarchy command that Konche does not
+  // carry. They are shown dimmed, say so and take no clicks.
+  readonly property bool unavailable: owner !== null
+    && ["omarchy.agents", "omarchy.monitor"].indexOf(owner.moduleName) >= 0
+
   default property alias contentItem: contentHolder.children
 
   // Built when the panel first opens, and kept.
@@ -131,6 +136,8 @@ PopupWindow {
       anchors.rightMargin: card.contentRightInset
       anchors.bottomMargin: card.contentBottomInset
       anchors.leftMargin: card.contentLeftInset
+      enabled: !root.unavailable
+      opacity: root.unavailable ? 0.35 : 1
       LayoutMirroring.enabled: Commons.I18n.rightToLeft
       LayoutMirroring.childrenInherit: true
 
@@ -139,6 +146,26 @@ PopupWindow {
         anchors.fill: parent
         active: !!root.content && (root.open || root.contentRequested)
         sourceComponent: root.content
+      }
+    }
+
+    Rectangle {
+      visible: root.unavailable
+      anchors.centerIn: parent
+      width: note.implicitWidth + Style.space(24)
+      height: note.implicitHeight + Style.space(12)
+      color: Commons.Color.popups.background
+      border.color: Commons.Color.popups.border
+      border.width: 1
+
+      Text {
+        id: note
+        anchors.centerIn: parent
+        textFormat: Text.PlainText
+        text: "Not available on Sophia yet"
+        color: Commons.Color.popups.text
+        font.family: Style.font.family
+        font.pixelSize: Style.font.body
       }
     }
   }
