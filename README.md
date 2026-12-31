@@ -3,8 +3,25 @@
 A Quickshell desktop shell for [Sophia](https://github.com/sophia-org/sophia),
 built from [Omarchy](https://github.com/basecamp/omarchy)'s.
 
-**Nothing here runs yet.** This file records what the project is for and the
-rules it keeps, before the first code arrives.
+**It does not run on a desktop yet.** Omarchy's shell is here, unchanged,
+in [`omarchy/`](omarchy/UPSTREAM.md). Loaded by the Sophia build of
+Quickshell with no display at all, it draws its bar into a picture. Nothing
+connects it to a running Sophia yet, and none of Omarchy's commands have
+stand-ins, so the bar shows the empty state of every widget that asks one.
+
+To see that much, build the `sophia` branch of
+[sophia-org/quickshell](https://github.com/sophia-org/quickshell) as its
+`SOPHIA.md` describes for a build without Wayland or X11, then:
+
+```sh
+mkdir -p /tmp/konche-pictures
+OMARCHY_PATH=$PWD/omarchy SOPHIA_SHELL_9P_SOCKET=/nonexistent \
+  QS_SOPHIA_DUMP_DIR=/tmp/konche-pictures \
+  QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
+  quickshell -p omarchy/shell
+```
+
+Each panel's newest picture appears in that directory as a PNG file.
 
 Konche (κόγχη) is Greek for a shell. It is also the half-dome over an apse:
 the great dome of Hagia Sophia rests on two.
@@ -55,5 +72,5 @@ a widget to a new place, have no equivalent and will be done another way.
 ## Licence
 
 Omarchy is published under the MIT licence, copyright David Heinemeier
-Hansson. Its notice will accompany its code here. Konche's own parts will
-carry the same licence.
+Hansson. Its notice is in [`omarchy/LICENSE`](omarchy/LICENSE), beside its
+code. Konche's own parts will carry the same licence.

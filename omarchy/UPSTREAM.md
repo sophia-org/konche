@@ -1,0 +1,17 @@
+# Omarchy files
+
+Everything in this directory is copied unchanged from
+[Omarchy](https://github.com/basecamp/omarchy), branch `quattro`, commit
+`a5ff70448c7a0481b89f8b3e0070ba987bcbdc1e`, under the MIT licence in [LICENSE](LICENSE).
+
+It is the part of Omarchy's tree that its Quickshell shell reads: `shell/`,
+the default settings in `config/omarchy/shell.json`, the English strings and
+locale list in `default/i18n/`, `default/splash/` and `default/omarchy/`.
+Omarchy's commands in `bin/`, its themes, its other translations and the
+rest of the distribution are not here.
+
+The shell finds these files through the `OMARCHY_PATH` variable, which must
+name this directory.
+
+To take a newer Omarchy, replace these files from the new commit and change
+the commit named above. Do not edit them here.
