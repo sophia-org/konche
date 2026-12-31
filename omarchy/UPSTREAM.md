@@ -33,7 +33,11 @@ the commit named above, make the changes below again and run
   `shell/plugins/`. The four `manifest.json` files name them. They read Sophia's
   host services and start no commands. Omarchy's own files are unchanged and
   unused. The three widgets open small panels with only what Sophia's services
-  tell, and nothing in them can be clicked. The network panel has the kind of
+  tell. In the audio panel a click on a slider or on its speaker or microphone
+  asks for that level or a mute, if the profile has `service-actions "volume"`.
+  The output has steps of 5% and the input of 10%, because Sophia takes 64 click
+  targets from the bar and its panel together. For the same reason the panel
+  does not list the devices. Nothing in the other two can be clicked. The network panel has the kind of
   connection and its speeds. The battery panel has the charge, what the battery
   is doing and the time left.
 - `shell/Ui/qmldir` names Konche's `SophiaPanelCard.qml` as `KeyboardPanel`,

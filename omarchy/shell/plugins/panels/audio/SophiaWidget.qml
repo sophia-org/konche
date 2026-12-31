@@ -5,8 +5,11 @@ import qs.Ui
 import "Model.js" as Model
 
 // Konche's own, in place of Panel.qml: the speaker icon and its panel, from
-// Sophia. It shows the default output and input. It cannot change them yet, so
-// nothing in the panel takes a click.
+// Sophia. A click asks the host for a level or a mute, and the panel shows only
+// what the host then reports. Without the right to change them it is read only.
+// Sophia tells which target was clicked and not where, so a slider is a row of
+// targets. It takes at most 64 from the bar and its panel together, too few to
+// list the devices as well.
 Panel {
   id: root
   moduleName: "omarchy.audio"
@@ -14,6 +17,7 @@ Panel {
 
   readonly property real level: SophiaVolume.outputLevel
   readonly property bool muted: SophiaVolume.outputMuted === 1
+  readonly property string target: SophiaVolume.target
   // An output without a volume control has no level to show.
   readonly property bool known: SophiaVolume.available && (muted || level >= 0)
 
@@ -66,6 +70,11 @@ Panel {
             font.family: root.bar.fontFamily
             font.pixelSize: Style.font.display
             opacity: root.muted ? 0.5 : 1
+
+            Targets {
+              can: SophiaVolume.outputCanMute && SophiaVolume.outputMuted >= 0
+              onChosen: SophiaVolume.setOutputMuted(!root.muted)
+            }
           }
         }
 
@@ -75,7 +84,10 @@ Panel {
           title: I18n.t("audio.output")
           name: SophiaVolume.outputName
           level: SophiaVolume.outputLevel
-          muted: SophiaVolume.outputMuted === 1
+          muted: root.muted
+          canSetLevel: SophiaVolume.outputCanSetLevel
+          steps: 20
+          onLevelChosen: function(level) { SophiaVolume.setOutputLevel(level) }
         }
 
         PanelSeparator { foreground: root.barForeground }
@@ -86,18 +98,51 @@ Panel {
           name: SophiaVolume.inputName
           level: SophiaVolume.inputLevel
           muted: SophiaVolume.inputMuted === 1
+          canSetLevel: SophiaVolume.inputCanSetLevel
+          steps: 10
+          onLevelChosen: function(level) { SophiaVolume.setInputLevel(level) }
+
+          glyph: SophiaVolume.inputName === "" ? "" : muted ? "󰍭" : "󰍬"
+          canMute: SophiaVolume.inputCanMute && SophiaVolume.inputMuted >= 0
+          onMuteChosen: SophiaVolume.setInputMuted(!muted)
         }
       }
     }
   }
 
-  // A device's name and level. Its bar has no knob, because it only shows.
+  // Click targets side by side over the parent. They stay while levels change,
+  // and are made anew with the devices, so that a click on an old picture is lost.
+  component Targets: Repeater {
+    id: targets
+    required property bool can
+    property int cells: 1
+    signal chosen(int index)
+
+    model: can ? Array(cells).fill(root.target) : []
+
+    MouseArea {
+      required property int index
+      x: parent ? Math.round(index * parent.width / targets.cells) : 0
+      width: parent ? Math.round((index + 1) * parent.width / targets.cells) - x : 0
+      height: parent ? parent.height : 0
+      onClicked: targets.chosen(index)
+    }
+  }
+
+  // A device's name and level. Its bar has a knob only if a click can move it.
   component Device: Column {
     id: device
     required property string title
     required property string name
     required property real level
     required property bool muted
+    required property bool canSetLevel
+    // From silent to full. Each end has a target too.
+    required property int steps
+    property string glyph: ""
+    property bool canMute: false
+    signal levelChosen(real level)
+    signal muteChosen()
 
     width: parent.width
     spacing: Style.space(8)
@@ -129,30 +174,86 @@ Panel {
       }
     }
 
-    Text {
+    Row {
       width: parent.width
-      textFormat: Text.PlainText
-      text: device.name || I18n.t("audio.unknownDevice")
-      color: root.barForeground
-      font.family: root.bar.fontFamily
-      font.pixelSize: Style.font.body
-      elide: Text.ElideRight
+      spacing: Style.space(8)
+
+      Text {
+        id: glyph
+        visible: device.glyph !== ""
+        width: Style.space(22)
+        textFormat: Text.PlainText
+        text: device.glyph
+        color: root.barForeground
+        opacity: device.muted ? 0.5 : 1
+        font.family: root.bar.fontFamily
+        font.pixelSize: Style.font.title
+
+        Targets {
+          can: device.canMute
+          onChosen: device.muteChosen()
+        }
+      }
+
+      Text {
+        width: parent.width - (glyph.visible ? glyph.width + parent.spacing : 0)
+        anchors.verticalCenter: parent.verticalCenter
+        textFormat: Text.PlainText
+        text: device.name || I18n.t("audio.unknownDevice")
+        color: root.barForeground
+        font.family: root.bar.fontFamily
+        font.pixelSize: Style.font.body
+        elide: Text.ElideRight
+      }
     }
 
-    Rectangle {
+    // PanelSlider.qml's look, without its animations.
+    Item {
+      id: slider
+      readonly property real shown: Math.max(0, Math.min(1, device.level))
+      readonly property real knobSize: Math.max(14, Math.round(Style.spacing.controlHeight * 0.38))
+
       width: parent.width
-      height: Style.space(4)
-      radius: height / 2
-      color: Util.alpha(root.barForeground, 0.18)
+      height: Style.space(22)
       // An unknown level is not an empty one.
       opacity: device.level < 0 ? 0 : device.muted ? 0.5 : 1
 
       Rectangle {
+        id: track
+        anchors.verticalCenter: parent.verticalCenter
         anchors.left: parent.left
-        width: parent.width * Math.max(0, Math.min(1, device.level))
-        height: parent.height
-        radius: parent.radius
+        anchors.right: parent.right
+        // At a step's level the knob is in the middle of its target.
+        anchors.margins: device.canSetLevel ? parent.width / (device.steps + 1) / 2 : 0
+        height: Style.space(4)
+        radius: height / 2
+        color: Util.alpha(root.barForeground, 0.18)
+
+        Rectangle {
+          anchors.left: parent.left
+          width: parent.width * slider.shown
+          height: parent.height
+          radius: parent.radius
+          color: root.barForeground
+        }
+      }
+
+      Rectangle {
+        visible: device.canSetLevel
+        anchors.verticalCenter: parent.verticalCenter
+        x: track.x + track.width * (I18n.rightToLeft ? 1 - slider.shown : slider.shown) - width / 2
+        width: slider.knobSize
+        height: width
+        radius: width / 2
         color: root.barForeground
+      }
+
+      Targets {
+        can: device.canSetLevel && device.level >= 0
+        cells: device.steps + 1
+        onChosen: function(index) {
+          device.levelChosen((I18n.rightToLeft ? device.steps - index : index) / device.steps)
+        }
       }
     }
   }
