@@ -32,6 +32,10 @@ the commit named above, make the changes below again and run
   `shell/plugins/`. The four `manifest.json` files name them. They read Sophia's
   host services and start no commands. Omarchy's own files are unchanged and
   unused.
+- The workspaces widget is Konche's `SophiaWorkspacesWidget.qml`, beside Omarchy's
+  `Workspaces.qml` in `shell/plugins/bar/widgets/`. `Workspaces.manifest.json`
+  names it. It shows Sophia's workspaces and starts no commands. Clicking the
+  current one does not change its layout, and the wheel does nothing.
 - `config/omarchy/shell.json` turns off the plugins that a Sophia bar cannot
   serve. Sophia's own lock, launcher and window manager have some of those jobs,
   such as the lock and the menu. The rest draw windows that Sophia does not give

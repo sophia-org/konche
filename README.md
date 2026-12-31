@@ -4,8 +4,8 @@ A Quickshell desktop shell for [Sophia](https://github.com/sophia-org/sophia),
 built from [Omarchy](https://github.com/basecamp/omarchy)'s.
 
 **It is early.** The bar runs on Sophia in a test machine: it draws, takes
-clicks and shows a clock, the battery and the network connection. Panels do not
-open yet, the workspace numbers are fixed, and Omarchy's menu, launcher and lock
+clicks and shows the workspaces, a clock, the battery and the network connection. Panels do not
+open yet, and Omarchy's menu, launcher and lock
 screen are off, because Sophia has its own programs for those. None of
 Omarchy's commands have stand-ins, so a widget that needs one stays empty.
 Omarchy's shell is in [`omarchy/`](omarchy/UPSTREAM.md), with every change listed.
