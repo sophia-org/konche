@@ -50,6 +50,13 @@ the commit named above, make the changes below again and run
   `Workspaces.qml` in `shell/plugins/bar/widgets/`. `Workspaces.manifest.json`
   names it. It shows Sophia's workspaces and starts no commands. Clicking the
   current one does not change its layout, and the wheel does nothing.
+- `shell/launcher.qml` and `shell/plugins/menu/SophiaMenu.qml` are Konche's.
+  They draw Omarchy's menu, opened at Apps, as Sophia's application launcher, in
+  a process without the bar. The search is `MenuModel.js`, unchanged, with the
+  same order of rows. `Menu.qml` beside it is unchanged and unused. What differs
+  from it: the search has a cursor that can move, no line under a row says Apps,
+  there are no icons because Sophia sends none, and nothing dims the screen. An
+  application that Sophia cannot start is dimmed and cannot be selected.
 - `config/omarchy/shell.json` turns off the plugins that a Sophia bar cannot
   serve. Sophia's own lock, launcher and window manager have some of those jobs,
   such as the lock and the menu. The rest draw windows that Sophia does not give

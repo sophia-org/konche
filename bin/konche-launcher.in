@@ -1,0 +1,14 @@
+#!@shell@ -p
+# Sophia's Session starts this as the launcher component, with --serve, which
+# needs no answer. It is bin/konche for Omarchy's menu alone, and has no settings.
+PATH="@path@"
+keep=()
+for name in "${!SOPHIA_@}" "${!LC_@}" LANG XDG_RUNTIME_DIR; do
+  [[ -z ${!name:-} ]] || keep+=("$name=${!name}")
+done
+home=$(mktemp -d) || exit 1
+exec env -i "${keep[@]}" PATH="$PATH" HOME="$home" \
+  QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QML_DISABLE_DISK_CACHE=1 \
+  QS_NO_RELOAD_POPUP=1 QS_DISABLE_FILE_WATCHER=1 QS_DISABLE_CRASH_HANDLER=1 \
+  QS_MAX_PROCESSES=2 OMP_NUM_THREADS=1 FONTCONFIG_FILE="@fonts@" OMARCHY_PATH="@omarchy@" \
+  "@quickshell@" --no-color -p "@menu@"

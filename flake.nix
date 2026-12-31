@@ -45,7 +45,8 @@
     '';
   in {
     packages.${system} = rec {
-      # bin/konche is what a desktop profile names as the bar's executable.
+      # A desktop profile names bin/konche as the bar's executable and
+      # bin/konche-launcher as the launcher's.
       konche = pkgs.runCommand "konche" {} ''
         mkdir -p "$out/bin" "$out/share/konche"
         cp -r ${./omarchy} "$out/share/konche/omarchy"
@@ -57,7 +58,14 @@
           --subst-var-by shell ${pkgs.runtimeShell} \
           --subst-var-by path ${pkgs.lib.makeBinPath [ pkgs.bash pkgs.coreutils pkgs.findutils pkgs.gnugrep pkgs.gnused ]} \
           --subst-var-by quickshell ${quickshell.packages.${system}.sophia}/bin/quickshell
-        chmod +x "$out/bin/konche"
+        substitute ${./bin/konche-launcher.in} "$out/bin/konche-launcher" \
+          --subst-var-by omarchy "$out/share/konche/omarchy" \
+          --subst-var-by menu "$out/share/konche/omarchy/shell/launcher.qml" \
+          --subst-var-by fonts ${fonts} \
+          --subst-var-by shell ${pkgs.runtimeShell} \
+          --subst-var-by path ${pkgs.coreutils}/bin \
+          --subst-var-by quickshell ${quickshell.packages.${system}.sophia}/bin/quickshell
+        chmod +x "$out/bin/konche" "$out/bin/konche-launcher"
       '';
       default = konche;
     };

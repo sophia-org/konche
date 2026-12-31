@@ -6,8 +6,9 @@ built from [Omarchy](https://github.com/basecamp/omarchy)'s.
 **It is early.** The bar runs on Sophia in a test machine: it draws, takes
 clicks and shows the workspaces, a clock, the battery and the network connection.
 The clock, audio, network and battery items open a panel below the bar. The audio panel sets the
-volume if the profile allows it. Omarchy's menu, launcher and lock
-screen are off, because Sophia has its own programs for those. None of
+volume if the profile allows it. A second program, `konche-launcher`, is
+Omarchy's menu as Sophia's application launcher. In the bar, Omarchy's menu,
+launcher and lock screen are off. None of
 Omarchy's commands have stand-ins, so a widget that needs one stays empty.
 Omarchy's shell is in [`omarchy/`](omarchy/UPSTREAM.md), with every change listed.
 
@@ -67,6 +68,11 @@ code. Konche's own parts will carry the same licence.
 
 `nix build .#konche` gives `bin/konche`, which a Sophia desktop profile names
 as its bar. It clears the environment and runs only what the package names.
+
+It also gives `bin/konche-launcher`, for the profile's launcher. That is a
+process of its own with only the menu in it, and it has no settings. It lists
+the applications that Sophia names and searches them as Omarchy does. Sophia
+reads the keyboard and starts the application.
 
 The profile may give the bar one settings file with `config`. Each line is a
 name and a value. `timezone America/New_York` sets the clock's time zone,
