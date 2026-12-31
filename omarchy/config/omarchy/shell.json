@@ -29,17 +29,7 @@
           "verticalFormat": "HH\n\u2014\nmm"
         }
       ],
-      "centerEnd": [
-        {
-          "id": "omarchy.elsewhen"
-        },
-        {
-          "id": "omarchy.weather"
-        },
-        {
-          "id": "omarchy.system-update"
-        }
-      ],
+      "centerEnd": [],
       "right": [
         {
           "id": "omarchy.tray"
