@@ -27,3 +27,8 @@ the commit named above, make the changes below again and run
 - `shell/plugins/manifests.txt` lists the bundled plugins for it.
   `tools/list-plugins` writes that list, and `tools/list-plugins --check`
   fails when it is out of date.
+- The power, audio and network widgets and the battery service are Konche's
+  `SophiaWidget.qml` and `SophiaService.qml`, beside Omarchy's files in
+  `shell/plugins/`. The four `manifest.json` files name them. They read Sophia's
+  host services and start no commands. Omarchy's own files are unchanged and
+  unused.

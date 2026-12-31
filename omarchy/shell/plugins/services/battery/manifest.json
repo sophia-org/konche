@@ -9,6 +9,6 @@
     "service"
   ],
   "entryPoints": {
-    "service": "Service.qml"
+    "service": "SophiaService.qml"
   }
 }
