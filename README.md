@@ -3,25 +3,12 @@
 A Quickshell desktop shell for [Sophia](https://github.com/sophia-org/sophia),
 built from [Omarchy](https://github.com/basecamp/omarchy)'s.
 
-**It does not run on a desktop yet.** Omarchy's shell is here, in
-[`omarchy/`](omarchy/UPSTREAM.md), with the few changes listed there. Loaded by the Sophia build of
-Quickshell with no display at all, it draws its bar into a picture. Nothing
-connects it to a running Sophia yet, and none of Omarchy's commands have
-stand-ins, so the bar shows the empty state of every widget that asks one.
-
-To see that much, build the `sophia` branch of
-[sophia-org/quickshell](https://github.com/sophia-org/quickshell) as its
-`SOPHIA.md` describes for a build without Wayland or X11, then:
-
-```sh
-mkdir -p /tmp/konche-pictures
-OMARCHY_PATH=$PWD/omarchy SOPHIA_SHELL_9P_SOCKET=/nonexistent \
-  QS_SOPHIA_DUMP_DIR=/tmp/konche-pictures \
-  QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
-  quickshell -p omarchy/shell
-```
-
-Each panel's newest picture appears in that directory as a PNG file.
+**It is early.** The bar runs on Sophia in a test machine: it draws, takes
+clicks and shows a clock, the battery and the network connection. Panels do not
+open yet, the workspace numbers are fixed, and Omarchy's menu, launcher and lock
+screen are off, because Sophia has its own programs for those. None of
+Omarchy's commands have stand-ins, so a widget that needs one stays empty.
+Omarchy's shell is in [`omarchy/`](omarchy/UPSTREAM.md), with every change listed.
 
 Konche (κόγχη) is Greek for a shell. It is also the half-dome over an apse:
 the great dome of Hagia Sophia rests on two.
