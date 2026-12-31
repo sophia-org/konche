@@ -6,7 +6,8 @@ unchanged from
 `a5ff70448c7a0481b89f8b3e0070ba987bcbdc1e`, under the MIT licence in [LICENSE](LICENSE).
 
 It is the part of Omarchy's tree that its Quickshell shell reads: `shell/`,
-the default settings in `config/omarchy/shell.json`, the logo font `config/omarchy.ttf`, the English strings and
+the default settings in `config/omarchy/shell.json`, the logo font
+`default/fonts/omarchy/omarchy.ttf` as `config/omarchy.ttf`, the English strings and
 locale list in `default/i18n/`, `default/splash/` and `default/omarchy/`.
 Omarchy's commands in `bin/`, its themes, its other translations and the
 rest of the distribution are not here.

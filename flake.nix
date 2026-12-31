@@ -23,6 +23,7 @@
         cp "$(find ${pkgs.liberation_ttf}/share -name "LiberationSans-$style.ttf" | head -1)" "$out/"
       done
       cp ${./omarchy/config/omarchy.ttf} "$out/omarchy.ttf"
+      for f in "$out"/*; do [ -s "$f" ] || { echo "empty font: $f"; exit 1; }; done
     '';
     # Never the host's fonts: indexing them can take most of the bar's memory.
     # Omarchy asks for "monospace"; name its face, or a proportional one is taken.
