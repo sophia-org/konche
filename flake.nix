@@ -26,7 +26,7 @@
     '';
     # Never the host's fonts: indexing them can take most of the bar's memory.
     # Omarchy asks for "monospace"; name its face, or a proportional one is taken.
-    fonts = pkgs.makeFontsConf {
+    fontsConf = pkgs.makeFontsConf {
       fontDirectories = [ faces ];
       impureFontDirectories = [];
       includes = [ (pkgs.writeText "konche-fonts.conf" ''
@@ -38,6 +38,10 @@
         </fontconfig>
       '') ];
     };
+    # fontconfig reads /usr/share/fonts for prefix="xdg" when XDG_DATA_DIRS is unset.
+    fonts = pkgs.runCommand "konche-fonts.conf" {} ''
+      grep -v '<dir prefix="xdg">' ${fontsConf} > "$out"
+    '';
   in {
     packages.${system} = rec {
       # bin/konche is what a desktop profile names as the bar's executable.
