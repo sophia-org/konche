@@ -1,0 +1,67 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1790822859,
+        "narHash": "sha256-69xHQhAeMAD2wDXO7T2pcOZIF9Sga2W+JkmY2a11Ops=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c59305bab2065cfecc4944690d9eedbb56f3a9fa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c59305bab2065cfecc4944690d9eedbb56f3a9fa",
+        "type": "github"
+      }
+    },
+    "quickshell": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "sophia-desktop-sdk-c": "sophia-desktop-sdk-c"
+      },
+      "locked": {
+        "lastModified": 1798734840,
+        "narHash": "sha256-gnfVv90Y3xf8ydNsCM35hG5JRndYJZsS2Yf3qde4Qt8=",
+        "owner": "sophia-org",
+        "repo": "quickshell",
+        "rev": "97710b907f803c9ba64b128b4f63b566e41e9449",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sophia-org",
+        "ref": "sophia",
+        "repo": "quickshell",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "quickshell": "quickshell"
+      }
+    },
+    "sophia-desktop-sdk-c": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798727814,
+        "narHash": "sha256-I3yflmaQD/A4RaUR9wjUULgHRntF3YJoj6n+tKlqffs=",
+        "owner": "sophia-org",
+        "repo": "sophia-desktop-sdk-c",
+        "rev": "fe34192a5e93256d514d8807893a66d93dc0cd10",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sophia-org",
+        "repo": "sophia-desktop-sdk-c",
+        "rev": "fe34192a5e93256d514d8807893a66d93dc0cd10",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

@@ -74,3 +74,17 @@ a widget to a new place, have no equivalent and will be done another way.
 Omarchy is published under the MIT licence, copyright David Heinemeier
 Hansson. Its notice is in [`omarchy/LICENSE`](omarchy/LICENSE), beside its
 code. Konche's own parts will carry the same licence.
+
+## Package and settings
+
+`nix build .#konche` gives `bin/konche`, which a Sophia desktop profile names
+as its bar. It clears the environment and runs only what the package names.
+
+The profile may give the bar one settings file with `config`. Each line is a
+name and a value. `timezone America/New_York` sets the clock's time zone,
+which Sophia's sandbox otherwise hides. Settings are data: none of them is
+run as a program or fetched.
+
+A packaged bar contacts nothing. The widgets that use the network are left out
+of the default layout, and Sophia gives a bar no network. They need a provider
+with its own permission.

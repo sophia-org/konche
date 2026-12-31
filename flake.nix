@@ -1,0 +1,46 @@
+{
+  description = "Konche: Omarchy's Quickshell shell as a bar for Sophia";
+
+  inputs = {
+    # The shell needs Qt 6.11. This is the revision the niltempus desktop pins,
+    # so that both use one copy of every library.
+    nixpkgs.url = "github:NixOS/nixpkgs/c59305bab2065cfecc4944690d9eedbb56f3a9fa";
+    quickshell = {
+      url = "github:sophia-org/quickshell/sophia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { self, nixpkgs, quickshell }: let
+    system = "x86_64-linux";
+    pkgs = nixpkgs.legacyPackages.${system};
+    # Only the faces the shell uses: a bar has 128 MiB, and indexing a whole
+    # font family costs memory at its first start.
+    faces = pkgs.runCommand "konche-fonts" {} ''
+      mkdir -p "$out"
+      for style in Regular Bold; do
+        cp "$(find ${pkgs.nerd-fonts.jetbrains-mono}/share -name "JetBrainsMonoNerdFont-$style.ttf" | head -1)" "$out/"
+        cp "$(find ${pkgs.liberation_ttf}/share -name "LiberationSans-$style.ttf" | head -1)" "$out/"
+      done
+    '';
+    fonts = pkgs.makeFontsConf { fontDirectories = [ faces ]; };
+  in {
+    packages.${system} = rec {
+      # bin/konche is what a desktop profile names as the bar's executable.
+      konche = pkgs.runCommand "konche" {} ''
+        mkdir -p "$out/bin" "$out/share/konche"
+        cp -r ${./omarchy} "$out/share/konche/omarchy"
+        substitute ${./bin/konche.in} "$out/bin/konche" \
+          --subst-var-by omarchy "$out/share/konche/omarchy" \
+          --subst-var-by zones ${pkgs.tzdata}/share/zoneinfo \
+          --subst-var-by fonts ${fonts} \
+          --subst-var-by coreutils ${pkgs.coreutils} \
+          --subst-var-by shell ${pkgs.runtimeShell} \
+          --subst-var-by path ${pkgs.lib.makeBinPath [ pkgs.bash pkgs.coreutils pkgs.findutils pkgs.gnugrep pkgs.gnused ]} \
+          --subst-var-by quickshell ${quickshell.packages.${system}.sophia}/bin/quickshell
+        chmod +x "$out/bin/konche"
+      '';
+      default = konche;
+    };
+  };
+}
