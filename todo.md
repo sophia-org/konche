@@ -1,0 +1,3 @@
+2027-01-01 Save the bar's settings between starts and let the user choose its background. +candidate +settings @planning id:t001 order:001 [details](docs/notes/plans/072ivcld-settings-and-commands-for-the-bar.md#t001)
+2027-01-01 Choose Konche's default bar background on Sophia. +candidate +settings @planning id:t002 order:002 [details](docs/notes/plans/072ivcld-settings-and-commands-for-the-bar.md#t002)
+2027-01-01 Decide which Omarchy commands Konche carries, replaces or leaves out, and what a widget shows without its command. +candidate +commands @planning id:t003 order:003 [details](docs/notes/plans/072ivcld-settings-and-commands-for-the-bar.md#t003)
