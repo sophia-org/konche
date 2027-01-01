@@ -48,8 +48,9 @@ the commit named above, make the changes below again and run
   them, because all their controls call Omarchy commands.
 - The workspaces widget is Konche's `SophiaWorkspacesWidget.qml`, beside Omarchy's
   `Workspaces.qml` in `shell/plugins/bar/widgets/`. `Workspaces.manifest.json`
-  names it. It shows Sophia's workspaces and starts no commands. Clicking the
-  current one does not change its layout, and the wheel does nothing.
+  names it. It shows Sophia's workspaces on the bar's own screen and starts no
+  commands. Clicking the current one does not change its layout, and the wheel
+  does nothing.
 - `shell/launcher.qml` and `shell/plugins/menu/SophiaMenu.qml` are Konche's.
   They draw Omarchy's menu, opened at Apps, as Sophia's application launcher, in
   a process without the bar. The search is `MenuModel.js`, unchanged, with the

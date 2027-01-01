@@ -1,15 +1,25 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.Sophia
 import qs.Commons
 import qs.Ui
 
-// Konche's own, in place of Workspaces.qml: the workspaces, from Sophia. Sophia
-// itself goes to the one that is clicked, so nothing here handles a press.
+// Konche's own, in place of Workspaces.qml: the workspaces of the bar's own
+// screen, from Sophia. Sophia itself goes to the one that is clicked, so nothing
+// here handles a press.
 BarWidget {
   id: root
   moduleName: "omarchy.workspaces"
 
-  visible: SophiaWorkspaces.workspaces.length > 0
+  // A Quickshell that serves only one bar does not name a workspace's screen, and
+  // that bar shows them all.
+  readonly property var workspaces: {
+    var window = root.QsWindow.window
+    var screen = window && window.screen ? window.screen.name : ""
+    return SophiaWorkspaces.workspaces.filter(w => w.screen === undefined || w.screen === screen)
+  }
+
+  visible: workspaces.length > 0
   implicitWidth: row.implicitWidth + Style.spaceReal(1.5)
   implicitHeight: row.implicitHeight
 
@@ -17,7 +27,7 @@ BarWidget {
     id: row
 
     Repeater {
-      model: SophiaWorkspaces.workspaces
+      model: root.workspaces
 
       WidgetButton {
         id: button
