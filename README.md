@@ -38,9 +38,13 @@ A shell is a client of Sophia's published contracts like any other.
 may sit on the path the shell needs to start. A widget whose service is
 missing on a host is left out, and the rest of the shell still starts. Audio
 through PipeWire, the system tray and other D-Bus services, and anything
-that calls Hyprland are of that kind. Omarchy's `omarchy-*` commands are
-shell scripts for one Linux distribution; Konche does not carry them over,
-and uses Sophia's own commands for what the shell needs.
+that calls Hyprland are of that kind.
+
+**It follows Omarchy.** Konche is meant to be Omarchy's shell for Sophia, and
+takes in Omarchy's work where it can, including the `omarchy-*` commands that
+the shell calls. None are carried yet. They are shell scripts for one Linux
+distribution, so some need a part replaced underneath and some will be left
+out. The [decision](docs/notes/decisions/yb6pxwaz-follow-omarchy-and-adapt-it-to-sophia-underneath.md) has the reasons.
 
 **Omarchy's code stays recognizable.** Changes that Sophia needs live beside
 the upstream files, not inside them, so that new work in Omarchy can be

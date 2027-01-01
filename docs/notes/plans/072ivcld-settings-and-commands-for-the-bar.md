@@ -46,11 +46,12 @@ Exit: a recorded choice. If it differs from Omarchy's, the change is listed in
 ### t003
 
 **Which commands.** Read each command that the shipped layout can reach, and
-put it in one of the investigation's groups. Settle the README's rule in a
-decision record, and what a widget shows when its command is missing.
+put it in one of the investigation's groups. The
+[direction](../decisions/yb6pxwaz-follow-omarchy-and-adapt-it-to-sophia-underneath.md) is to follow Omarchy. Settle the proposed way
+to do it there, and what a widget shows when its command is missing.
 
-Exit: an accepted decision, a README that agrees with it, and a list with an
-outcome for each reachable command. A session that opens every shown widget
+Exit: an accepted way to adapt commands, and a list with an outcome and a
+reason for each reachable command. A session that opens every shown widget
 logs no failed start of an `omarchy-*` command. Implementation tasks follow
 from the list.
 

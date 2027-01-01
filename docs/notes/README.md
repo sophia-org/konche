@@ -10,6 +10,7 @@ at the repository root, and its index is local and ignored by Git.
 
 - [Konche carries none of the Omarchy commands its shell calls](investigations/kpi6p6bt-konche-carries-none-of-the-omarchy-commands-its-shell-calls.md): what is missing, what was seen and what is undecided.
 - [Settings and commands for the bar](plans/072ivcld-settings-and-commands-for-the-bar.md): t001 to t003.
+- [Follow Omarchy and adapt it to Sophia underneath](decisions/yb6pxwaz-follow-omarchy-and-adapt-it-to-sophia-underneath.md): the direction, accepted 2027-01-01.
 
 ## Choose the right record
 

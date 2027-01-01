@@ -13,10 +13,9 @@ On 2027-01-01 niltempus asked for this: "konche needs the omarchy commands".
 Which commands are missing, what does that break, and what would have to
 change before Konche could run them?
 
-The [README](../../../README.md) now says the opposite. Its rules state that
-Konche does not carry the `omarchy-*` commands over and uses Sophia's own
-commands for what the shell needs. That rule stands until it is changed. See
-[Open decisions](#open-decisions).
+Until that day the [README](../../../README.md) had a rule against carrying the
+`omarchy-*` commands. A [decision](../decisions/yb6pxwaz-follow-omarchy-and-adapt-it-to-sophia-underneath.md) of the same date ends it:
+Konche follows Omarchy for the commands too.
 
 ## Evidence
 
@@ -92,15 +91,15 @@ The other names were sorted by what they suggest, and need to be read first.
 | --- | --- | --- |
 | A. Shell settings | `omarchy-bar`, `omarchy-plugin-*` | First, once settings can be saved |
 | B. Helpers | `omarchy-reminder`, `omarchy-bar-text-color`, `omarchy-agent-usage-update` | Check each for the programs, files and network it uses. The last one only calls `omarchy-agents-core`. |
-| C. Tied to Hyprland | `omarchy-monitor-state`, `omarchy-hyprland-*` | Replace with a version that reads Sophia's own facts, or leave out |
+| C. Tied to Hyprland | `omarchy-monitor-state`, `omarchy-hyprland-*` | Keep the command and replace what it asks, so that it reads Sophia's own facts, or leave it out |
 | D. Changes to the system | Wi-Fi, security, updates, passwordless login | Do not run from the bar. Use a Sophia service with its own permission, as the volume does, or hide the control. |
 
 ## Open decisions
 
-None of these is settled.
+The direction is settled. These are not.
 
-1. Does the README's rule change? Konche could carry chosen commands, offer
-   Sophia versions under the same names, or keep the rule and replace each use.
+1. Which commands are carried unchanged, which get a part replaced underneath,
+   and which are left out?
 2. Where do settings live, and may the bar write them, or only a program
    outside its sandbox?
 3. What is the default background on Sophia?
