@@ -11,14 +11,22 @@ for name in "${!SOPHIA_@}" "${!LC_@}" LANG XDG_RUNTIME_DIR; do
   [[ -z ${!name:-} ]] || keep+=("$name=${!name}")
 done
 
+# The sandbox hides the host's own time zone, so Session gives its name.
+known_zone() { [[ $1 =~ ^[A-Za-z][A-Za-z0-9_+/-]*$ && -f $TZDIR/$1 ]]; }
+zone=
+host=${SOPHIA_SHELL_TIME_ZONE:-}
+if [[ -n $host ]]; then
+  if known_zone "$host"; then zone=$host; else echo "konche: unknown time zone: $host" >&2; fi
+fi
+
 # Settings: one "name value" on a line, in the file the desktop profile names
-# with config. They are data. The sandbox hides the host's own time zone.
+# with config. They are data. A time zone here replaces the host's.
 if [[ -f ${SOPHIA_SHELL_CONFIG:-} ]]; then
   while read -r name value _ || [[ -n $name ]]; do
     case $name in
       timezone)
-        if [[ $value =~ ^[A-Za-z][A-Za-z0-9_+/-]*$ && -f $TZDIR/$value ]]; then
-          keep+=("TZ=$value")
+        if known_zone "$value"; then
+          zone=$value
         else
           echo "konche: unknown time zone: $value" >&2
         fi ;;
@@ -27,6 +35,8 @@ if [[ -f ${SOPHIA_SHELL_CONFIG:-} ]]; then
     esac
   done < "$SOPHIA_SHELL_CONFIG"
 fi
+
+[[ -z $zone ]] || keep+=("TZ=$zone")
 
 # The shell would load plugins from the home directory, and Qt would keep
 # compiled QML there. Give it an empty private one.

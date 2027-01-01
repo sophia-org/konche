@@ -79,8 +79,10 @@ the applications that Sophia names and searches them as Omarchy does. Sophia
 reads the keyboard and starts the application.
 
 The profile may give the bar one settings file with `config`. Each line is a
-name and a value. `timezone America/New_York` sets the clock's time zone,
-which Sophia's sandbox otherwise hides. Settings are data: none of them is
+name and a value. `timezone America/New_York` sets the clock's time zone.
+Without it the clock uses the zone that Session names in
+`SOPHIA_SHELL_TIME_ZONE`, and UTC when it
+names none, because the sandbox hides the host's own. Settings are data: none of them is
 run as a program or fetched.
 
 A packaged bar contacts nothing. The widgets that use the network are left out
