@@ -40,11 +40,11 @@ missing on a host is left out, and the rest of the shell still starts. Audio
 through PipeWire, the system tray and other D-Bus services, and anything
 that calls Hyprland are of that kind.
 
-**It follows Omarchy.** Konche is meant to be Omarchy's shell for Sophia, and
-takes in Omarchy's work where it can, including the `omarchy-*` commands that
-the shell calls. None are carried yet. They are shell scripts for one Linux
-distribution, so some need a part replaced underneath and some will be left
-out. The [decision](docs/notes/decisions/yb6pxwaz-follow-omarchy-and-adapt-it-to-sophia-underneath.md) has the reasons.
+**It follows Omarchy.** Konche follows Omarchy's shell and the commands it
+calls. No commands ship yet. Some depend on Linux services or Hyprland and need
+adaptation for Sophia. The
+[decision](docs/notes/decisions/yb6pxwaz-follow-omarchy-and-adapt-it-to-sophia-underneath.md)
+has the reasons.
 
 **Omarchy's code stays recognizable.** Changes that Sophia needs live beside
 the upstream files, not inside them, so that new work in Omarchy can be
