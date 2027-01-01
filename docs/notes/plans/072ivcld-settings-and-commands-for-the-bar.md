@@ -43,6 +43,8 @@ does not depend on t001, and can be decided again after it.
 Exit: a recorded choice. If it differs from Omarchy's, the change is listed in
 [UPSTREAM.md](../../../omarchy/UPSTREAM.md).
 
+niltempus chose `opaque` on 1 January 2027. It has not been seen on a screen yet.
+
 ### t003
 
 **Which commands.** Read each command that the shipped layout can reach, and

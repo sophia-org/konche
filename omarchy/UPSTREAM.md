@@ -57,6 +57,9 @@ the commit named above, make the changes below again and run
   from it: the search has a cursor that can move, no line under a row says Apps,
   there are no icons because Sophia sends none, and nothing dims the screen. An
   application that Sophia cannot start is dimmed and cannot be selected.
+- `config/omarchy/shell.json` gives the bar an `opaque` background, where Omarchy
+  has `none`. Konche has no control for it yet, so a bar that is hard to read over
+  a wallpaper could not be corrected.
 - `config/omarchy/shell.json` turns off the plugins that a Sophia bar cannot
   serve. Sophia's own lock, launcher and window manager have some of those jobs,
   such as the lock and the menu. The rest draw windows that Sophia does not give
