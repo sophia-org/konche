@@ -46,11 +46,16 @@ PopupWindow {
   readonly property var coordinatorKey: owner || root
   readonly property var anchorWindow: anchorItem ? anchorItem.QsWindow.window : null
 
-  // Sophia's limit for a side of a popout.
-  readonly property int maxExtent: 1024
+  // Sophia's limits for a popout: 1024 a side, or 2048 pixels where there are
+  // more of them, and 2 MiB for its picture, with 4 bytes to a pixel.
+  readonly property real pixelScale: anchorWindow ? anchorWindow.devicePixelRatio : 1
+  readonly property int maxExtent: Math.min(1024, Math.floor(2048 / pixelScale))
+  function tallest(width) {
+    return Math.min(maxExtent, Math.floor(Math.floor(524288 / Math.ceil(Math.max(1, width) * pixelScale)) / pixelScale))
+  }
   readonly property real availableCardWidth: Math.min(maxExtent,
     Math.max(120, (anchorWindow ? anchorWindow.width : maxExtent) - margin * 2))
-  readonly property real availableCardHeight: Math.min(maxExtent, anchorWindow && anchorWindow.screen
+  readonly property real availableCardHeight: Math.min(tallest(contentWidth), anchorWindow && anchorWindow.screen
     ? Math.max(120, anchorWindow.screen.height - anchorWindow.height - gap - margin) : maxExtent)
   readonly property real verticalContentInset: padding * 2 + Border.top(borderSpec) + Border.bottom(borderSpec)
 
@@ -75,7 +80,7 @@ PopupWindow {
 
   // Sophia fixes a popout's size while it is open, and a change would close it
   // and open it again. So the card keeps the size it has once its new content
-  // has been laid out, and content that grows later is cut off or scrolls.
+  // has been laid out, and content that grows later is shown in pages.
   property int fixedWidth: 0
   property int fixedHeight: 0
   onVisibleChanged: {
@@ -90,13 +95,23 @@ PopupWindow {
   visible: open
   color: "transparent"
   implicitWidth: Math.min(fixedWidth || contentWidth, maxExtent)
-  implicitHeight: Math.min(fixedHeight || contentHeight, maxExtent)
+  implicitHeight: Math.min(fixedHeight || contentHeight, tallest(implicitWidth))
+
+  // Content that is taller than the card. A Flickable would need a drag or the
+  // wheel, which a popout need not get, so two buttons move it.
+  readonly property bool paged: loadedContentHeight > contentHolder.height + 1
+  readonly property real lastOffset: paged ? Math.max(0, loadedContentHeight - page.height) : 0
+  property real offset: 0
+  function turnPage(direction) {
+    offset = Math.max(0, Math.min(lastOffset, offset + direction * Math.max(1, page.height - Style.space(24))))
+  }
 
   // Sophia closed it: a click outside, a lock or the launcher.
   onClosed: close()
 
   onOpenChanged: {
     if (open && content) contentRequested = true
+    offset = 0
     if (!bar) return
     if (open) bar.requestPopout(coordinatorKey)
     else if (bar.activePopout === coordinatorKey) bar.releasePopout(coordinatorKey)
@@ -146,11 +161,43 @@ PopupWindow {
       LayoutMirroring.enabled: Commons.I18n.rightToLeft
       LayoutMirroring.childrenInherit: true
 
-      Loader {
-        id: contentLoader
+      Item {
+        id: page
         anchors.fill: parent
-        active: !!root.content && (root.open || root.contentRequested)
-        sourceComponent: root.content
+        anchors.bottomMargin: root.paged ? pager.height : 0
+        clip: root.paged
+
+        Loader {
+          id: contentLoader
+          width: parent.width
+          height: root.paged ? root.loadedContentHeight : parent.height
+          y: -Math.round(Math.min(root.offset, root.lastOffset))
+          active: !!root.content && (root.open || root.contentRequested)
+          sourceComponent: root.content
+        }
+      }
+
+      Row {
+        id: pager
+        visible: root.paged
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: Style.space(24)
+
+        Repeater {
+          model: [-1, 1]
+
+          Button {
+            required property int modelData
+            text: modelData < 0 ? "▲" : "▼"
+            foreground: Commons.Color.popups.text
+            horizontalPadding: Style.space(24)
+            verticalPadding: 0
+            enabled: modelData < 0 ? root.offset > 0 : root.offset < root.lastOffset
+            opacity: enabled ? 1 : 0.35
+            onClicked: root.turnPage(modelData)
+          }
+        }
       }
     }
 

@@ -44,7 +44,8 @@ the commit named above, make the changes below again and run
   so that every panel uses it. Omarchy's `KeyboardPanel.qml`, unchanged beside
   it, covers the whole screen, which Sophia gives no bar. Konche's opens as the
   bar's popout. It keeps the size it opens with, gets no keys and has no
-  animations. It dims the agents and monitor panels and takes no clicks in
+  animations. Sophia allows its picture 2 MiB, which at scale 2 is less than some
+  panels need. Content taller than the card is shown in pages, with two buttons. It dims the agents and monitor panels and takes no clicks in
   them, because all their controls call Omarchy commands.
 - The workspaces widget is Konche's `SophiaWorkspacesWidget.qml`, beside Omarchy's
   `Workspaces.qml` in `shell/plugins/bar/widgets/`. `Workspaces.manifest.json`
