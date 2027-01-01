@@ -1530,6 +1530,8 @@ Item {
   function moduleClickTargetAt(slot, localX, localY) {
     for (var i = clickTargets.length - 1; i >= 0; i--) {
       var target = clickTargets[i]
+      // Konche: every Sophia bar is at 0,0, so a place alone also fits the other bars.
+      if (targetWindow(target) !== targetWindow(slot)) continue
       if (!moduleTargetClickable(target)) continue
 
       if (Util.itemContainsPoint(target, slot, localX, localY)) {
