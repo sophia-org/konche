@@ -78,6 +78,15 @@ process of its own with only the menu in it, and it has no settings. It lists
 the applications that Sophia names and searches them as Omarchy does. Sophia
 reads the keyboard and starts the application.
 
+A profile can also start `bin/konche-dock` as a separate revision 23
+dock alongside the per-output bar. The bar starts no dock on its own.
+The dock uses the installed application catalog. Use + to pin an
+application on both panels for this session. A primary click asks Sophia
+to start the application. A secondary click opens its menu when the
+profile grants presses and a menu. With visibility and hover granted,
+each panel hides when its output has an application and returns when
+the pointer reaches its bottom edge.
+
 The profile may give the bar one settings file with `config`. Each line is a
 name and a value. `timezone America/New_York` sets the clock's time zone.
 Without it the clock uses the zone that Session names in

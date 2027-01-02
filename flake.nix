@@ -1,5 +1,5 @@
 {
-  description = "Konche: Omarchy's Quickshell shell as a bar for Sophia";
+  description = "Konche: Omarchy's Quickshell shell for Sophia";
 
   inputs = {
     # The shell needs Qt 6.11. This is the revision the niltempus desktop pins,
@@ -45,8 +45,7 @@
     '';
   in {
     packages.${system} = rec {
-      # A desktop profile names bin/konche as the bar's executable and
-      # bin/konche-launcher as the launcher's.
+      # Each component runs as its own process with its own adapter.
       konche = pkgs.runCommand "konche" {} ''
         mkdir -p "$out/bin" "$out/share/konche"
         cp -r ${./omarchy} "$out/share/konche/omarchy"
@@ -68,7 +67,13 @@
           --subst-var-by shell ${pkgs.runtimeShell} \
           --subst-var-by path ${pkgs.coreutils}/bin \
           --subst-var-by quickshell ${quickshell.packages.${system}.sophia}/bin/quickshell
-        chmod +x "$out/bin/konche" "$out/bin/konche-launcher"
+        substitute ${./bin/konche-dock.in} "$out/bin/konche-dock" \
+          --subst-var-by omarchy "$out/share/konche/omarchy" \
+          --subst-var-by fonts ${fonts} \
+          --subst-var-by shell ${pkgs.runtimeShell} \
+          --subst-var-by path ${pkgs.coreutils}/bin \
+          --subst-var-by quickshell ${quickshell.packages.${system}.sophia-dock}/bin/quickshell-sophia-dock
+        chmod +x "$out/bin/konche" "$out/bin/konche-launcher" "$out/bin/konche-dock"
       '';
       default = konche;
     };
