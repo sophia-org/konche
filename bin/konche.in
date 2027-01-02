@@ -30,6 +30,7 @@ if [[ -f ${SOPHIA_SHELL_CONFIG:-} ]]; then
           on|off) agent_icon=$value ;;
           *) echo "konche: agent-icon expects on or off" >&2 ;;
         esac ;;
+      dock) ;; # Read by konche-dock.
       timezone)
         if known_zone "$value"; then
           zone=$value

@@ -4,31 +4,27 @@ import Quickshell.Io
 import Quickshell.Services.Sophia
 import "plugins/dock"
 import "plugins/dock/DockModel.js" as DockModel
-import "plugins/dock/SophiaDockPolicy.js" as Policy
 
 // Separate entry point for the paired dock process. The bar never loads it.
 ShellRoot {
-  id: dock
-  property var pins: []
-  property string mode: "first-app"
-  property var menuOwner: null
-  readonly property var entries: SophiaDock.available ? SophiaDock.applications : []
-  readonly property var shownPins: Policy.visiblePins(pins, entries)
+  SophiaDockState {
+    id: dock
+    mode: DockModel.normalizeVisibility(Quickshell.env("KONCHE_DOCK_MODE"), false)
+    entries: SophiaDock.available ? SophiaDock.applications : []
+    screens: Quickshell.screens
+  }
 
   // The packaged defaults are read once. Edits belong to this process and
   // both its outputs. No private home, desktop files or shell commands.
   FileView {
     path: Quickshell.env("OMARCHY_PATH") + "/config/omarchy/shell.json"
     blockLoading: true
-    onLoaded: {
-      const settings = JSON.parse(text()).dock
-      dock.mode = DockModel.normalizeVisibility(settings.visibility, settings.autohide)
-      dock.pins = Policy.initialPins(settings.pinned || [])
-    }
+    onLoaded: dock.defaults = JSON.parse(text()).dock.pinned || []
+    onLoadFailed: dock.defaults = []
   }
 
   Variants {
-    model: Quickshell.screens
+    model: dock.panels
     delegate: Component {
       SophiaDockPanel {
         required property var modelData

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Read the mode selected by the installed wrapper, without a display.
+set -eu
+package=${1:?usage: tools/check-dock-settings /path/to/konche}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cat > "$tmp/read" <<'END'
+#!/bin/sh
+set -eu
+echo "$KONCHE_DOCK_MODE"
+END
+chmod +x "$tmp/read"
+sed "s|\"[^\"]*/bin/quickshell-sophia-dock\" --no-color|\"$tmp/read\" --no-color|" "$package/bin/konche-dock" > "$tmp/start"
+grep -Fq "\"$tmp/read\" --no-color" "$tmp/start"
+check() {
+  actual=$(TMPDIR="$tmp" KONCHE_DOCK_MODE=off SOPHIA_SHELL_CONFIG="$tmp/config" bash -p "$tmp/start" 2>"$tmp/error")
+  [[ $actual == "$1" ]]
+}
+check first-app
+for mode in first-app always hidden off; do
+  printf 'timezone UTC\nagent-icon on\ndock %s' "$mode" > "$tmp/config"
+  check "$mode"
+  test ! -s "$tmp/error"
+done
+printf 'dock always\ndock off extra\ndock other\n' > "$tmp/config"
+check always
+test "$(grep -c 'dock expects' "$tmp/error")" = 2
+echo 'dock settings passed'

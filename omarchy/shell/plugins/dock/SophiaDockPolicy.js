@@ -56,7 +56,7 @@ function presentation(visibility, binding, occupied, fullscreenMode, revealed, m
   if (!binding || typeof occupied !== "boolean" || visibility === "off" ||
       (fullscreenMode !== 0 && fullscreenMode !== 1)) return "absent"
 
-  var autohide = visibility === "hidden" || fullscreenMode === 1 ||
+  var autohide = visibility === "hidden" ||
                  (visibility === "first-app" && occupied)
   return autohide && !revealed && menuOwner !== binding ? "hidden" : "shown"
 }

@@ -87,7 +87,24 @@ profile grants presses and a menu. With visibility and hover granted,
 each panel hides when its output has an application and returns when
 the pointer reaches its bottom edge.
 
-The profile may give the bar one settings file with `config`. Each line is a
+The profile can give both the bar and the dock the same optional
+`~/.config/konche/settings` file with `config`. Each reads its own settings
+at startup. Choose one of these lines for the dock.
+
+| Line | Effect on each output |
+| --- | --- |
+| `dock first-app` | Default. Hide when an application is visible. |
+| `dock always` | Stay visible even with a maximized window. |
+| `dock hidden` | Wait at the bottom edge even on an empty workspace. |
+| `dock off` | Create no dock surface. |
+
+The two auto-hide modes reveal the dock at the edge. Fullscreen and
+secure covers take priority in every mode. If no packaged pin is
+available in the first populated catalog, the dock adds the registered
+terminal and browser where available. Unpinning either lasts for this
+process, including across catalog changes. Missing pins stay in order.
+
+Each line is a
 name and a value. `timezone America/New_York` sets the clock's time zone.
 Without it the clock uses the zone that Session names in
 `SOPHIA_SHELL_TIME_ZONE`, and UTC when it

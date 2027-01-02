@@ -6,8 +6,22 @@ keep=()
 for name in "${!SOPHIA_@}" "${!LC_@}" LANG XDG_RUNTIME_DIR; do
   [[ -z ${!name:-} ]] || keep+=("$name=${!name}")
 done
+mode=first-app
+if [[ -f ${SOPHIA_SHELL_CONFIG:-} ]]; then
+  while read -r name value extra || [[ -n $name ]]; do
+    case $name in
+      dock)
+        case "$value:$extra" in
+          always:|first-app:|hidden:|off:) mode=$value ;;
+          *) echo "konche-dock: dock expects always, first-app, hidden or off" >&2 ;;
+        esac ;;
+      agent-icon|timezone|'' | '#'*) ;;
+      *) echo "konche-dock: unknown setting: $name" >&2 ;;
+    esac
+  done < "$SOPHIA_SHELL_CONFIG"
+fi
 home=$(mktemp -d) || exit 1
-exec env -i "${keep[@]}" PATH="$PATH" HOME="$home" \
+exec env -i "${keep[@]}" PATH="$PATH" HOME="$home" KONCHE_DOCK_MODE="$mode" \
   QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QML_DISABLE_DISK_CACHE=1 \
   QS_NO_RELOAD_POPUP=1 QS_DISABLE_FILE_WATCHER=1 QS_DISABLE_CRASH_HANDLER=1 \
   QS_MAX_PROCESSES=2 OMP_NUM_THREADS=1 FONTCONFIG_FILE="@fonts@" OMARCHY_PATH="@omarchy@" \

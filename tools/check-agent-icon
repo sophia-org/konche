@@ -28,6 +28,8 @@ check() {
 }
 check "" off
 check "agent-icon on" on
+check $'dock hidden\nagent-icon on\n' on 2>"$tmp/error"
+test ! -s "$tmp/error"
 check $'agent-icon on\nagent-icon off\n' off
 check "agent-icon bogus" off 2>"$tmp/error"
 grep -q 'agent-icon' "$tmp/error"
