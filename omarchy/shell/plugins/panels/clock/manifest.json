@@ -9,7 +9,7 @@
     "bar-widget"
   ],
   "entryPoints": {
-    "barWidget": "BarWidget.qml"
+    "barWidget": "SophiaWidget.qml"
   },
   "barWidget": {
     "displayName": "Clock",

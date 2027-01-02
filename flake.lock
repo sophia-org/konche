@@ -24,11 +24,11 @@
         "sophia-desktop-sdk-c": "sophia-desktop-sdk-c"
       },
       "locked": {
-        "lastModified": 1798853301,
-        "narHash": "sha256-i+r1q/11256/JrRqp+DI3ZTzvMbePRdhDYtnGWNS1fY=",
+        "lastModified": 1798904701,
+        "narHash": "sha256-Ao4xUUOjoGFlZ6OVnm2wri0NudCIpTRPVdNCJ2/RSLM=",
         "owner": "sophia-org",
         "repo": "quickshell",
-        "rev": "3ebbe110ea02691060350cfb33ab6d3a5ea954e8",
+        "rev": "40041672462eaa6612c4e3304fafc36d6f97595a",
         "type": "github"
       },
       "original": {
@@ -47,17 +47,17 @@
     "sophia-desktop-sdk-c": {
       "flake": false,
       "locked": {
-        "lastModified": 1798841908,
-        "narHash": "sha256-ZeA7E1s7zF6WJlQKyo9JEWDVktbR3MrW0hJl9sae4uA=",
+        "lastModified": 1798900102,
+        "narHash": "sha256-5+hmkAZJGTbOfDPH0Q4/rk6BAvy6MeMTa/mysRAN3OQ=",
         "owner": "sophia-org",
         "repo": "sophia-desktop-sdk-c",
-        "rev": "d6945183573de4c69fb05979fb771178ee7e5de7",
+        "rev": "965691ea49f7beeb1cfbf74a8114bef4dbcc7ad7",
         "type": "github"
       },
       "original": {
         "owner": "sophia-org",
         "repo": "sophia-desktop-sdk-c",
-        "rev": "d6945183573de4c69fb05979fb771178ee7e5de7",
+        "rev": "965691ea49f7beeb1cfbf74a8114bef4dbcc7ad7",
         "type": "github"
       }
     }

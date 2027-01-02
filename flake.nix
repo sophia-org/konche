@@ -60,7 +60,7 @@
           --subst-var-by coreutils ${pkgs.coreutils} \
           --subst-var-by shell ${pkgs.runtimeShell} \
           --subst-var-by path ${pkgs.lib.makeBinPath [ pkgs.bash pkgs.coreutils pkgs.findutils pkgs.gnugrep pkgs.gnused ]} \
-          --subst-var-by quickshell ${quickshell.packages.${system}.sophia}/bin/quickshell
+          --subst-var-by quickshell ${quickshell.packages.${system}.sophia-openings}/bin/quickshell
         substitute ${./bin/konche-launcher.in} "$out/bin/konche-launcher" \
           --subst-var-by omarchy "$out/share/konche/omarchy" \
           --subst-var-by menu "$out/share/konche/omarchy/shell/launcher.qml" \
