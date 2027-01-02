@@ -74,3 +74,6 @@ the commit named above, make the changes below again and run
   such as the lock and the menu. The rest draw windows that Sophia does not give
   a bar yet, or need programs that Konche does not carry. The keyboard layout
   is not in the bar, because its widget asks Hyprland and starts the host's Python.
+- `shell/plugins/dock/SophiaDockPolicy.js` keeps the shared catalog pins and
+  per-screen visibility rules separate from Omarchy's Hyprland window.
+  The dock remains disabled until the Sophia adapter supplies its inputs.

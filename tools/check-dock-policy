@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+const assert = require("node:assert/strict")
+const model = require("../omarchy/shell/plugins/dock/DockModel.js")
+const policy = require("../omarchy/shell/plugins/dock/SophiaDockPolicy.js")
+const defaults = require("../omarchy/config/omarchy/shell.json").dock
+const mode = model.normalizeVisibility(defaults.visibility, defaults.autohide)
+assert.equal(mode, "first-app")
+
+const pins = { pinned: ["b.desktop", "a", "b", "missing"] }
+const catalog = new Set(["a", "b"])
+const shared = () => policy.visiblePins(model, pins, defaults, key => catalog.has(key))
+assert.deepEqual(shared(), ["b", "a"])
+catalog.delete("b")
+assert.deepEqual(shared(), ["a"])
+catalog.add("b")
+assert.deepEqual(shared(), ["b", "a"])
+
+const a = {}, b = {}
+const pair = (busyA, busyB, owner) => [
+  policy.presentation(mode, a, busyA, 0, false, owner),
+  policy.presentation(mode, b, busyB, 0, false, owner)
+]
+assert.deepEqual(pair(false, false), ["shown", "shown"])
+assert.deepEqual(pair(true, false), ["edge", "shown"])
+assert.deepEqual(pair(false, true), ["shown", "edge"])
+assert.deepEqual(pair(true, true, a), ["shown", "edge"])
+assert.deepEqual(pair(true, true, b), ["edge", "shown"])
+assert.deepEqual(pair(true, true, {}), ["edge", "edge"])
+assert.equal(policy.presentation(mode, b, true, 0, true), "shown")
+assert.equal(policy.presentation("always", b, true, 0, false), "shown")
+assert.equal(policy.presentation("always", b, true, 1, false), "edge")
+assert.equal(policy.presentation("hidden", b, false, 0, false), "edge")
+assert.equal(policy.presentation("off", b, false, 0, true), "absent")
+for (const covered of [2, 3, undefined])
+  assert.equal(policy.presentation(mode, b, true, covered, true, b), "absent")
+assert.equal(policy.presentation(mode, b, undefined, 0, false), "absent")
+assert.equal(policy.presentation(mode, null, false, 0, false), "absent")
+console.log("dock policy OK")
