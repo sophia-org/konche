@@ -50,6 +50,9 @@
       konche = pkgs.runCommand "konche" {} ''
         mkdir -p "$out/bin" "$out/share/konche"
         cp -r ${./omarchy} "$out/share/konche/omarchy"
+        # Derive the private bar layout from Omarchy's defaults at build time.
+        ${pkgs.jq}/bin/jq '.bar.layout[] |= map(select(.id != "omarchy.agents"))' \
+          ${./omarchy/config/omarchy/shell.json} > "$out/share/konche/bar-without-agents.json"
         substitute ${./bin/konche.in} "$out/bin/konche" \
           --subst-var-by omarchy "$out/share/konche/omarchy" \
           --subst-var-by zones ${pkgs.tzdata}/share/zoneinfo \

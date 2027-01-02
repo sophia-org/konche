@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Exercise the packaged bar launcher without connecting to a desktop.
+set -eu
+package=${1:?usage: tools/check-agent-icon /path/to/konche}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+base=$package/share/konche/omarchy/config/omarchy/shell.json
+jq -e '[.bar.layout[][] | select(.id == "omarchy.agents")] | length == 1' "$base" >/dev/null
+
+# Replace only Quickshell. Read the same complete layout that shell.qml loads.
+cat > "$tmp/read" <<'EOF'
+#!/bin/sh
+set -eu
+f=$HOME/.config/omarchy/shell.json
+[ -f "$f" ] || f=$OMARCHY_PATH/config/omarchy/shell.json
+cat "$f"
+EOF
+chmod +x "$tmp/read"
+sed "s|\"[^\"]*/bin/quickshell\" --no-color|\"$tmp/read\" --no-color|" "$package/bin/konche" > "$tmp/start"
+grep -Fq "\"$tmp/read\" --no-color" "$tmp/start"
+check() {
+  printf '%s' "$1" > "$tmp/config"
+  TMPDIR="$tmp" SOPHIA_SHELL_CONFIG="$tmp/config" bash -p "$tmp/start" > "$tmp/layout"
+  jq -e --slurpfile original "$base" --arg choice "$2" '
+    . == ($original[0] | if $choice == "on" then .
+      else .bar.layout[] |= map(select(.id != "omarchy.agents")) end)
+  ' "$tmp/layout" >/dev/null
+}
+check "" off
+check "agent-icon on" on
+check $'agent-icon on\nagent-icon off\n' off
+check "agent-icon bogus" off 2>"$tmp/error"
+grep -q 'agent-icon' "$tmp/error"
+echo 'agent-icon settings passed'

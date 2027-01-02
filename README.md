@@ -85,6 +85,11 @@ Without it the clock uses the zone that Session names in
 names none, because the sandbox hides the host's own. Settings are data: none of them is
 run as a program or fetched.
 
+The bar hides Omarchy's Agents usage icon on every screen by default.
+Put `agent-icon on` in the bar settings file to show it again at the next
+login. Use `agent-icon off` to hide it. This setting leaves Sophia's agent
+access shortcut unchanged.
+
 A packaged bar contacts nothing. The widgets that use the network are left out
 of the default layout, and Sophia gives a bar no network. They need a provider
 with its own permission.

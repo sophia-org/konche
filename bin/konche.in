@@ -21,9 +21,15 @@ fi
 
 # Settings: one "name value" on a line, in the file the desktop profile names
 # with config. They are data. A time zone here replaces the host's.
+agent_icon=off
 if [[ -f ${SOPHIA_SHELL_CONFIG:-} ]]; then
   while read -r name value _ || [[ -n $name ]]; do
     case $name in
+      agent-icon)
+        case $value in
+          on|off) agent_icon=$value ;;
+          *) echo "konche: agent-icon expects on or off" >&2 ;;
+        esac ;;
       timezone)
         if known_zone "$value"; then
           zone=$value
@@ -41,6 +47,9 @@ fi
 # The shell would load plugins from the home directory, and Qt would keep
 # compiled QML there. Give it an empty private one.
 home=$(mktemp -d) || exit 1
+if [[ $agent_icon == off ]]; then
+  install -Dm600 "@omarchy@/../bar-without-agents.json" "$home/.config/omarchy/shell.json" || exit 1
+fi
 
 # Session signs in only the process that it started, so become Quickshell.
 # A protected bar has 24 tasks: QS_MAX_PROCESSES starts two commands at a time,
