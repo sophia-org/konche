@@ -6,14 +6,29 @@ const defaults = require("../omarchy/config/omarchy/shell.json").dock
 const mode = model.normalizeVisibility(defaults.visibility, defaults.autohide)
 assert.equal(mode, "first-app")
 
-const pins = { pinned: ["b.desktop", "a", "b", "missing"] }
-const catalog = new Set(["a", "b"])
-const shared = () => policy.visiblePins(model, pins, defaults, key => catalog.has(key))
-assert.deepEqual(shared(), ["b", "a"])
-catalog.delete("b")
-assert.deepEqual(shared(), ["a"])
-catalog.add("b")
-assert.deepEqual(shared(), ["b", "a"])
+const pins = Object.freeze(["registered:a", "desktop:a.desktop", "desktop:b", "registered:a"])
+const entry = (identity, slot, generation, available = true) =>
+  ({ identity, label: "Same", slot, generation, available })
+const first = entry("registered:a", 1, 1)
+const second = entry("desktop:a.desktop", 2, 1)
+const shared = entries => policy.visiblePins(pins, entries)
+assert.deepEqual(shared([second, first]), [first, second])
+assert.deepEqual(shared([entry("desktop:a", 1, 2), entry("registered:a", 2, 2, false)]), [])
+const returned = entry("registered:a", 3, 3)
+assert.equal(shared([returned])[0], returned)
+assert.deepEqual(shared([first, entry("registered:a", 2, 1)]), [])
+assert.deepEqual(shared([first, entry("", 2, 1)]), [])
+
+assert.equal(policy.leaveDelayMs, 150)
+assert.deepEqual(policy.menuSize(800, 480), { width: 640, height: 448 })
+assert.deepEqual(policy.menuSize(300, 220), { width: 300, height: 220 })
+for (const depth of [51, 102, 158]) {
+  const length = policy.panelLength(8192, depth)
+  assert.ok(length * depth * 4 <= 1152 * 1024)
+  assert.ok((length + 1) * depth * 4 > 1152 * 1024)
+}
+assert.equal(policy.panelLength(800, 51), 800)
+assert.equal(policy.panelLength(800, 0), 0)
 
 const a = {}, b = {}
 const pair = (busyA, busyB, owner) => [
@@ -21,15 +36,15 @@ const pair = (busyA, busyB, owner) => [
   policy.presentation(mode, b, busyB, 0, false, owner)
 ]
 assert.deepEqual(pair(false, false), ["shown", "shown"])
-assert.deepEqual(pair(true, false), ["edge", "shown"])
-assert.deepEqual(pair(false, true), ["shown", "edge"])
-assert.deepEqual(pair(true, true, a), ["shown", "edge"])
-assert.deepEqual(pair(true, true, b), ["edge", "shown"])
-assert.deepEqual(pair(true, true, {}), ["edge", "edge"])
+assert.deepEqual(pair(true, false), ["hidden", "shown"])
+assert.deepEqual(pair(false, true), ["shown", "hidden"])
+assert.deepEqual(pair(true, true, a), ["shown", "hidden"])
+assert.deepEqual(pair(true, true, b), ["hidden", "shown"])
+assert.deepEqual(pair(true, true, {}), ["hidden", "hidden"])
 assert.equal(policy.presentation(mode, b, true, 0, true), "shown")
 assert.equal(policy.presentation("always", b, true, 0, false), "shown")
-assert.equal(policy.presentation("always", b, true, 1, false), "edge")
-assert.equal(policy.presentation("hidden", b, false, 0, false), "edge")
+assert.equal(policy.presentation("always", b, true, 1, false), "hidden")
+assert.equal(policy.presentation("hidden", b, false, 0, false), "hidden")
 assert.equal(policy.presentation("off", b, false, 0, true), "absent")
 for (const covered of [2, 3, undefined])
   assert.equal(policy.presentation(mode, b, true, covered, true, b), "absent")
