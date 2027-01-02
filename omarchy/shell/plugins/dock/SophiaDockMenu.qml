@@ -26,6 +26,13 @@ PopupWindow {
   anchor.edges: Edges.Top
   anchor.gravity: Edges.Top
 
+  Connections {
+    target: SophiaDock
+    function onLaunched(identity, accepted) {
+      if (accepted && menu.visible && menu.selected === identity) menu.visible = false
+    }
+  }
+
   component Caption: Text {
     anchors.fill: parent
     anchors.margins: 6
