@@ -5,7 +5,10 @@ package=${1:?usage: tools/check-agent-icon /path/to/konche}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 base=$package/share/konche/omarchy/config/omarchy/shell.json
-jq -e '[.bar.layout[][] | select(.id == "omarchy.agents")] | length == 1' "$base" >/dev/null
+jq -e '
+  ([.bar.layout[][] | select(.id == "omarchy.agents")] | length == 1)
+  and (.disabledPlugins | index("omarchy.agents") == null)
+' "$base" >/dev/null
 
 # Replace only Quickshell. Read the same complete layout that shell.qml loads.
 cat > "$tmp/read" <<'EOF'
@@ -19,11 +22,17 @@ chmod +x "$tmp/read"
 sed "s|\"[^\"]*/bin/quickshell\" --no-color|\"$tmp/read\" --no-color|" "$package/bin/konche" > "$tmp/start"
 grep -Fq "\"$tmp/read\" --no-color" "$tmp/start"
 check() {
-  printf '%s' "$1" > "$tmp/config"
+  if [[ -n $1 ]]; then printf '%s' "$1" > "$tmp/config"; fi
   TMPDIR="$tmp" SOPHIA_SHELL_CONFIG="$tmp/config" bash -p "$tmp/start" > "$tmp/layout"
-  jq -e --slurpfile original "$base" --arg choice "$2" '
-    . == ($original[0] | if $choice == "on" then .
-      else .bar.layout[] |= map(select(.id != "omarchy.agents")) end)
+  if [[ $2 == on ]]; then
+    cmp "$base" "$tmp/layout"
+    return
+  fi
+  jq -e --slurpfile original "$base" '
+    ([.bar.layout[][] | select(.id == "omarchy.agents")] | length == 0)
+    and ([.disabledPlugins[] | select(. == "omarchy.agents")] | length == 1)
+    and (. == ($original[0] | .bar.layout[] |= map(select(.id != "omarchy.agents"))
+                            | .disabledPlugins += ["omarchy.agents"]))
   ' "$tmp/layout" >/dev/null
 }
 check "" off
