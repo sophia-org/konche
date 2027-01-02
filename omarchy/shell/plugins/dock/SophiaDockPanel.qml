@@ -79,6 +79,7 @@ PanelWindow {
       onClicked: panel.openMenu(addPin, "")
       Text {
         anchors.centerIn: parent
+        textFormat: Text.PlainText
         text: "+"
         font.pixelSize: 22
         color: "white"
