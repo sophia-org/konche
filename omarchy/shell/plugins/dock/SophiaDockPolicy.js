@@ -1,6 +1,24 @@
 // One ordered pin list per dock connection. Keep the adapter's entry intact
 // so its slot and generation always travel together. Never normalize a
 // desktop suffix, key by label, or write the filtered list back as settings.
+// Only the upstream defaults use bare desktop names. The catalog and all
+// later pin operations use complete, typed identities, including the suffix.
+function initialPins(ids) {
+  var pins = []
+  for (var id of ids) {
+    if (typeof id !== "string" || !id) continue
+    if (!/^(desktop|registered):/.test(id))
+      id = "desktop:" + id + (id.endsWith(".desktop") ? "" : ".desktop")
+    if (pins.indexOf(id) < 0) pins.push(id)
+  }
+  return pins
+}
+
+function setPinned(pins, id, keep) {
+  if (keep === (pins.indexOf(id) >= 0)) return pins
+  return keep ? pins.concat([id]) : pins.filter(pin => pin !== id)
+}
+
 function visiblePins(pins, entries) {
   var byId = new Map()
   for (var entry of entries) {
@@ -44,5 +62,5 @@ function presentation(visibility, binding, occupied, fullscreenMode, revealed, m
 }
 
 if (typeof module !== "undefined") module.exports = {
-  visiblePins, presentation, panelLength, menuSize, leaveDelayMs
+  initialPins, setPinned, visiblePins, presentation, panelLength, menuSize, leaveDelayMs
 }
